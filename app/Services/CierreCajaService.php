@@ -164,6 +164,17 @@ class CierreCajaService
         ];
     }
 
+    // De una lista de fechas (Y-m-d), devuelve las que ya tienen la caja cerrada.
+    // Las vistas de facturas la usan para no mostrar botones que se van a rechazar.
+    public function fechasCerradas(iterable $fechas): array
+    {
+        return CierreCaja::where('estado', 'cerrado')
+            ->whereIn('fecha', collect($fechas)->unique()->values())
+            ->get(['fecha'])
+            ->map(fn ($cierre) => $cierre->fecha->toDateString())
+            ->all();
+    }
+
     // La usa Facturación: si la caja de ese día está cerrada, no se permiten cambios.
     // sharedLock: varias ventas pueden revisar a la vez, pero esperan si alguien está cerrando.
     public function exigirCajaAbierta(string $fecha): void

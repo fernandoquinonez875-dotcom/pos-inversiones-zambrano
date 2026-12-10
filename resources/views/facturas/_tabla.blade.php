@@ -34,7 +34,7 @@
                                     </form>
                                 @else
                                     <a class="boton boton-sec boton-peq" href="{{ route('facturas.show', $factura->id) }}">Ver</a>
-                                    @if ($factura->estaEmitida())
+                                    @if ($factura->estaEmitida() && ! in_array($factura->fecha->toDateString(), $cerradas))
                                         <a class="boton boton-peq" href="{{ route('facturas.edit', $factura->id) }}">Editar</a>
                                     @endif
                                 @endif

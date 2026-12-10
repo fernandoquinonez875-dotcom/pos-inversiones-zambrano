@@ -9,13 +9,15 @@ use App\Http\Requests\Factura\UpdateFacturaRequest;
 use App\Models\Factura;
 use App\Models\Producto;
 use App\Queries\FacturaQuery;
+use App\Services\CierreCajaService;
 use App\Services\FacturaService;
 
 class FacturaController extends Controller
 {
     public function __construct(
         private FacturaQuery $consulta,
-        private FacturaService $servicio
+        private FacturaService $servicio,
+        private CierreCajaService $cierres
     ) {
     }
 
@@ -24,11 +26,16 @@ class FacturaController extends Controller
         $filtros = $request->validated();
         $facturas = $this->consulta->listar($filtros);
 
+        // Días de esta página con la caja cerrada: ahí no se ofrece "Editar".
+        $cerradas = $this->cierres->fechasCerradas(
+            $facturas->getCollection()->map(fn ($factura) => $factura->fecha->toDateString())
+        );
+
         if ($request->ajax()) {
-            return view('facturas._tabla', ['facturas' => $facturas, 'papelera' => false]);
+            return view('facturas._tabla', ['facturas' => $facturas, 'papelera' => false, 'cerradas' => $cerradas]);
         }
 
-        return view('facturas.index', ['facturas' => $facturas, 'filtros' => $filtros]);
+        return view('facturas.index', ['facturas' => $facturas, 'filtros' => $filtros, 'cerradas' => $cerradas]);
     }
 
     public function papelera(IndexFacturaRequest $request)
@@ -65,8 +72,9 @@ class FacturaController extends Controller
     public function show($id)
     {
         $factura = Factura::with('detalles.producto')->findOrFail($id);
+        $cajaCerrada = $this->cajaCerrada($factura);
 
-        return view('facturas.show', ['factura' => $factura]);
+        return view('facturas.show', ['factura' => $factura, 'cajaCerrada' => $cajaCerrada]);
     }
 
     public function edit($id)
@@ -76,6 +84,11 @@ class FacturaController extends Controller
         if (! $factura->estaEmitida()) {
             return redirect()->route('facturas.show', $factura->id)
                 ->withErrors(['general' => 'No se puede editar una factura anulada.']);
+        }
+
+        if ($this->cajaCerrada($factura)) {
+            return redirect()->route('facturas.show', $factura->id)
+                ->withErrors(['general' => 'La caja de ese día ya está cerrada: la factura no se puede editar.']);
         }
 
         return view('facturas.edit', ['factura' => $factura]);
@@ -109,5 +122,12 @@ class FacturaController extends Controller
         $this->servicio->restaurar((int) $id);
 
         return redirect()->route('facturas.papelera')->with('exito', 'Factura restaurada (queda anulada).');
+    }
+
+    private function cajaCerrada(Factura $factura): bool
+    {
+        $fecha = $factura->fecha->toDateString();
+
+        return in_array($fecha, $this->cierres->fechasCerradas([$fecha]));
     }
 }

@@ -8,7 +8,7 @@
         <div class="acciones">
             <a href="{{ route('facturas.index') }}" class="boton boton-sec">Volver</a>
             <a href="{{ route('facturas.create') }}" class="boton">Nueva venta</a>
-            @if ($factura->estaEmitida())
+            @if ($factura->estaEmitida() && ! $cajaCerrada)
                 <a href="{{ route('facturas.edit', $factura->id) }}" class="boton">Editar</a>
                 <form method="POST" action="{{ route('facturas.anular', $factura->id) }}"
                       onsubmit="return confirm('¿Anular la factura? Se devolverá la existencia de los productos.');">
@@ -72,10 +72,14 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('facturas.destroy', $factura->id) }}" style="margin-top: 16px;"
-          onsubmit="return confirm('{{ $factura->estaEmitida() ? '¿Eliminar la factura? Primero se anulará y se devolverá la existencia.' : '¿Mover la factura a la papelera?' }}');">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="boton boton-peligro">Eliminar factura</button>
-    </form>
+    @if ($cajaCerrada)
+        <p class="nota" style="margin-top: 16px;">La caja de este día ya está cerrada: la factura no se puede editar, anular ni eliminar.</p>
+    @else
+        <form method="POST" action="{{ route('facturas.destroy', $factura->id) }}" style="margin-top: 16px;"
+              onsubmit="return confirm('{{ $factura->estaEmitida() ? '¿Eliminar la factura? Primero se anulará y se devolverá la existencia.' : '¿Mover la factura a la papelera?' }}');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="boton boton-peligro">Eliminar factura</button>
+        </form>
+    @endif
 @endsection
