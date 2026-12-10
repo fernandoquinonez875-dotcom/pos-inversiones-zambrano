@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('titulo', 'Inicio') - {{ config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    @auth
+        <header class="barra">
+            <span class="marca">{{ config('app.name') }}</span>
+            <nav>
+                <a href="{{ route('inicio') }}">Inicio</a>
+                <span>{{ auth()->user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="boton boton-salir">Cerrar sesión</button>
+                </form>
+            </nav>
+        </header>
+    @endauth
+
+    <main class="contenedor">
+        @if (session('exito'))
+            <div class="alerta alerta-exito">{{ session('exito') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alerta alerta-error">{{ session('error') }}</div>
+        @endif
+
+        @yield('contenido')
+    </main>
+</body>
+</html>
