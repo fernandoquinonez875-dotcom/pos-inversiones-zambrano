@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\CategoriaController;
 use App\Http\Controllers\Web\CompraController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\ProductoController;
+use App\Http\Controllers\Web\RequisicionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -40,4 +41,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/compras/{id}', [CompraController::class, 'destroy'])->whereNumber('id')->name('compras.destroy');
     Route::post('/compras/{id}/recibir', [CompraController::class, 'recibir'])->whereNumber('id')->name('compras.recibir');
     Route::post('/compras/{id}/restaurar', [CompraController::class, 'restaurar'])->whereNumber('id')->name('compras.restaurar');
+
+    // Requisiciones a la bodega
+    Route::get('/requisiciones', [RequisicionController::class, 'index'])->name('requisiciones.index');
+    Route::get('/requisiciones/papelera', [RequisicionController::class, 'papelera'])->name('requisiciones.papelera');
+    Route::get('/requisiciones/crear', [RequisicionController::class, 'create'])->name('requisiciones.create');
+    Route::post('/requisiciones', [RequisicionController::class, 'store'])->name('requisiciones.store');
+    Route::get('/requisiciones/{id}', [RequisicionController::class, 'show'])->whereNumber('id')->name('requisiciones.show');
+    Route::get('/requisiciones/{id}/editar', [RequisicionController::class, 'edit'])->whereNumber('id')->name('requisiciones.edit');
+    Route::put('/requisiciones/{id}', [RequisicionController::class, 'update'])->whereNumber('id')->name('requisiciones.update');
+    Route::delete('/requisiciones/{id}', [RequisicionController::class, 'destroy'])->whereNumber('id')->name('requisiciones.destroy');
+    Route::post('/requisiciones/{id}/enviar', [RequisicionController::class, 'enviar'])->whereNumber('id')->name('requisiciones.enviar');
+    Route::get('/requisiciones/{id}/recibir', [RequisicionController::class, 'formularioRecibir'])->whereNumber('id')->name('requisiciones.recibir.form');
+    Route::post('/requisiciones/{id}/recibir', [RequisicionController::class, 'recibir'])->whereNumber('id')->name('requisiciones.recibir');
+    Route::post('/requisiciones/{id}/cancelar', [RequisicionController::class, 'cancelar'])->whereNumber('id')->name('requisiciones.cancelar');
+    Route::post('/requisiciones/{id}/restaurar', [RequisicionController::class, 'restaurar'])->whereNumber('id')->name('requisiciones.restaurar');
 });

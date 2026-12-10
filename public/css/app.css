@@ -66,6 +66,7 @@ tr.fila-baja td { background: #fffbeb; }
 .etiqueta-verde { background: #dcfce7; color: #166534; }
 .etiqueta-gris { background: #e5e7eb; color: #374151; }
 .etiqueta-amarilla { background: #fef3c7; color: #92400e; }
+.etiqueta-azul { background: #dbeafe; color: #1e40af; }
 
 .vacio { text-align: center; padding: 28px 10px; color: #6b7280; }
 .resumen { color: #6b7280; font-size: 14px; margin-bottom: 8px; }

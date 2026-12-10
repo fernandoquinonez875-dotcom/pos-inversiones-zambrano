@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\CompraController;
 use App\Http\Controllers\Api\ProductoController;
+use App\Http\Controllers\Api\RequisicionController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
@@ -33,4 +34,16 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::delete('/compras/{id}', [CompraController::class, 'destroy'])->whereNumber('id');
     Route::post('/compras/{id}/recibir', [CompraController::class, 'recibir'])->whereNumber('id');
     Route::post('/compras/{id}/restaurar', [CompraController::class, 'restaurar'])->whereNumber('id');
+
+    // Requisiciones a la bodega
+    Route::get('/requisiciones', [RequisicionController::class, 'index']);
+    Route::get('/requisiciones/papelera', [RequisicionController::class, 'papelera']);
+    Route::post('/requisiciones', [RequisicionController::class, 'store']);
+    Route::get('/requisiciones/{id}', [RequisicionController::class, 'show'])->whereNumber('id');
+    Route::put('/requisiciones/{id}', [RequisicionController::class, 'update'])->whereNumber('id');
+    Route::delete('/requisiciones/{id}', [RequisicionController::class, 'destroy'])->whereNumber('id');
+    Route::post('/requisiciones/{id}/enviar', [RequisicionController::class, 'enviar'])->whereNumber('id');
+    Route::post('/requisiciones/{id}/recibir', [RequisicionController::class, 'recibir'])->whereNumber('id');
+    Route::post('/requisiciones/{id}/cancelar', [RequisicionController::class, 'cancelar'])->whereNumber('id');
+    Route::post('/requisiciones/{id}/restaurar', [RequisicionController::class, 'restaurar'])->whereNumber('id');
 });
