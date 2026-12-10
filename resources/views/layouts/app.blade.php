@@ -12,6 +12,7 @@
             <span class="marca">{{ config('app.name') }}</span>
             <nav>
                 <a href="{{ route('inicio') }}">Inicio</a>
+                <a href="{{ route('productos.index') }}">Productos</a>
                 <span>{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -31,5 +32,7 @@
 
         @yield('contenido')
     </main>
+
+    @stack('scripts')
 </body>
 </html>
