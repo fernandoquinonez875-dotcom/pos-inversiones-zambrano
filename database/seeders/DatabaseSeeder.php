@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CompraSeeder::class,
             RequisicionSeeder::class,
             FacturaSeeder::class,
+            CierreCajaSeeder::class,
         ]);
     }
 }

@@ -16,6 +16,7 @@
                 <a href="{{ route('productos.index') }}">Productos</a>
                 <a href="{{ route('compras.index') }}">Compras</a>
                 <a href="{{ route('requisiciones.index') }}">Requisiciones</a>
+                <a href="{{ route('cierres.index') }}">Cierre de caja</a>
                 <span>{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

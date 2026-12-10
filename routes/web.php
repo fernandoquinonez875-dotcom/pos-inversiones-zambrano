@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CategoriaController;
+use App\Http\Controllers\Web\CierreCajaController;
 use App\Http\Controllers\Web\CompraController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\InicioController;
@@ -69,4 +70,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/facturas/{id}', [FacturaController::class, 'destroy'])->whereNumber('id')->name('facturas.destroy');
     Route::post('/facturas/{id}/anular', [FacturaController::class, 'anular'])->whereNumber('id')->name('facturas.anular');
     Route::post('/facturas/{id}/restaurar', [FacturaController::class, 'restaurar'])->whereNumber('id')->name('facturas.restaurar');
+
+    // Cierre de caja
+    Route::get('/cierres-caja', [CierreCajaController::class, 'index'])->name('cierres.index');
+    Route::get('/cierres-caja/papelera', [CierreCajaController::class, 'papelera'])->name('cierres.papelera');
+    Route::get('/cierres-caja/crear', [CierreCajaController::class, 'create'])->name('cierres.create');
+    Route::post('/cierres-caja', [CierreCajaController::class, 'store'])->name('cierres.store');
+    Route::get('/cierres-caja/{id}', [CierreCajaController::class, 'show'])->whereNumber('id')->name('cierres.show');
+    Route::get('/cierres-caja/{id}/editar', [CierreCajaController::class, 'edit'])->whereNumber('id')->name('cierres.edit');
+    Route::put('/cierres-caja/{id}', [CierreCajaController::class, 'update'])->whereNumber('id')->name('cierres.update');
+    Route::delete('/cierres-caja/{id}', [CierreCajaController::class, 'destroy'])->whereNumber('id')->name('cierres.destroy');
+    Route::get('/cierres-caja/{id}/cerrar', [CierreCajaController::class, 'formularioCerrar'])->whereNumber('id')->name('cierres.cerrar.form');
+    Route::post('/cierres-caja/{id}/cerrar', [CierreCajaController::class, 'cerrar'])->whereNumber('id')->name('cierres.cerrar');
+    Route::post('/cierres-caja/{id}/restaurar', [CierreCajaController::class, 'restaurar'])->whereNumber('id')->name('cierres.restaurar');
 });

@@ -12,9 +12,16 @@ use Illuminate\Validation\ValidationException;
 // Emitir descuenta existencia; anular o eliminar la devuelve (una sola vez).
 class FacturaService
 {
+    public function __construct(private CierreCajaService $cierres)
+    {
+    }
+
     public function emitir(array $datos): Factura
     {
         return DB::transaction(function () use ($datos) {
+            // No se vende si la caja de hoy ya se cerró.
+            $this->cierres->exigirCajaAbierta(now()->toDateString());
+
             $ids = array_map(fn ($linea) => (int) $linea['producto_id'], $datos['detalles']);
 
             // Se bloquean los productos (en orden de id) antes de revisar la existencia:
@@ -65,6 +72,7 @@ class FacturaService
         return DB::transaction(function () use ($id, $datos) {
             $factura = Factura::lockForUpdate()->findOrFail($id);
             $this->exigirEmitida($factura, 'No se puede editar una factura anulada.');
+            $this->cierres->exigirCajaAbierta($factura->fecha->toDateString());
 
             $factura->cliente = $this->nombreCliente($datos['cliente'] ?? null);
             $factura->metodo_pago = $datos['metodo_pago'];
@@ -80,6 +88,7 @@ class FacturaService
             // Se bloquea y se revisa el estado antes de devolver: así se devuelve una sola vez.
             $factura = Factura::lockForUpdate()->findOrFail($id);
             $this->exigirEmitida($factura, 'Esta factura ya está anulada.');
+            $this->cierres->exigirCajaAbierta($factura->fecha->toDateString());
 
             $this->marcarAnulada($factura);
 
@@ -92,6 +101,7 @@ class FacturaService
     {
         DB::transaction(function () use ($id) {
             $factura = Factura::lockForUpdate()->findOrFail($id);
+            $this->cierres->exigirCajaAbierta($factura->fecha->toDateString());
 
             if ($factura->estaEmitida()) {
                 $this->marcarAnulada($factura);

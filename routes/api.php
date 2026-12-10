@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\CierreCajaController;
 use App\Http\Controllers\Api\CompraController;
 use App\Http\Controllers\Api\FacturaController;
 use App\Http\Controllers\Api\ProductoController;
@@ -57,4 +58,14 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::delete('/facturas/{id}', [FacturaController::class, 'destroy'])->whereNumber('id');
     Route::post('/facturas/{id}/anular', [FacturaController::class, 'anular'])->whereNumber('id');
     Route::post('/facturas/{id}/restaurar', [FacturaController::class, 'restaurar'])->whereNumber('id');
+
+    // Cierre de caja
+    Route::get('/cierres-caja', [CierreCajaController::class, 'index']);
+    Route::get('/cierres-caja/papelera', [CierreCajaController::class, 'papelera']);
+    Route::post('/cierres-caja', [CierreCajaController::class, 'store']);
+    Route::get('/cierres-caja/{id}', [CierreCajaController::class, 'show'])->whereNumber('id');
+    Route::put('/cierres-caja/{id}', [CierreCajaController::class, 'update'])->whereNumber('id');
+    Route::delete('/cierres-caja/{id}', [CierreCajaController::class, 'destroy'])->whereNumber('id');
+    Route::post('/cierres-caja/{id}/cerrar', [CierreCajaController::class, 'cerrar'])->whereNumber('id');
+    Route::post('/cierres-caja/{id}/restaurar', [CierreCajaController::class, 'restaurar'])->whereNumber('id');
 });
