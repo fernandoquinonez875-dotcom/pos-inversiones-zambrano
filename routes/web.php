@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CategoriaController;
+use App\Http\Controllers\Web\CompraController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\ProductoController;
 use Illuminate\Support\Facades\Route;
@@ -27,4 +28,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/productos/{id}/restaurar', [ProductoController::class, 'restaurar'])->whereNumber('id')->name('productos.restaurar');
 
     Route::post('/categorias', [CategoriaController::class, 'store'])->name('categorias.store');
+
+    // Compras
+    Route::get('/compras', [CompraController::class, 'index'])->name('compras.index');
+    Route::get('/compras/papelera', [CompraController::class, 'papelera'])->name('compras.papelera');
+    Route::get('/compras/crear', [CompraController::class, 'create'])->name('compras.create');
+    Route::post('/compras', [CompraController::class, 'store'])->name('compras.store');
+    Route::get('/compras/{id}', [CompraController::class, 'show'])->whereNumber('id')->name('compras.show');
+    Route::get('/compras/{id}/editar', [CompraController::class, 'edit'])->whereNumber('id')->name('compras.edit');
+    Route::put('/compras/{id}', [CompraController::class, 'update'])->whereNumber('id')->name('compras.update');
+    Route::delete('/compras/{id}', [CompraController::class, 'destroy'])->whereNumber('id')->name('compras.destroy');
+    Route::post('/compras/{id}/recibir', [CompraController::class, 'recibir'])->whereNumber('id')->name('compras.recibir');
+    Route::post('/compras/{id}/restaurar', [CompraController::class, 'restaurar'])->whereNumber('id')->name('compras.restaurar');
 });

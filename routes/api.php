@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\CompraController;
 use App\Http\Controllers\Api\ProductoController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +23,14 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::put('/productos/{id}', [ProductoController::class, 'update'])->whereNumber('id');
     Route::delete('/productos/{id}', [ProductoController::class, 'destroy'])->whereNumber('id');
     Route::post('/productos/{id}/restaurar', [ProductoController::class, 'restaurar'])->whereNumber('id');
+
+    // Compras
+    Route::get('/compras', [CompraController::class, 'index']);
+    Route::get('/compras/papelera', [CompraController::class, 'papelera']);
+    Route::post('/compras', [CompraController::class, 'store']);
+    Route::get('/compras/{id}', [CompraController::class, 'show'])->whereNumber('id');
+    Route::put('/compras/{id}', [CompraController::class, 'update'])->whereNumber('id');
+    Route::delete('/compras/{id}', [CompraController::class, 'destroy'])->whereNumber('id');
+    Route::post('/compras/{id}/recibir', [CompraController::class, 'recibir'])->whereNumber('id');
+    Route::post('/compras/{id}/restaurar', [CompraController::class, 'restaurar'])->whereNumber('id');
 });

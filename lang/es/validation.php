@@ -14,8 +14,12 @@ return [
     'date' => ':Attribute no es una fecha válida.',
     'date_format' => ':Attribute no tiene el formato :format.',
     'decimal' => ':Attribute debe tener :decimal decimales.',
+    'distinct' => ':Attribute está repetido.',
     'email' => ':Attribute debe ser un correo válido.',
     'exists' => 'El valor elegido en :attribute no es válido.',
+    'gt' => [
+        'numeric' => ':Attribute debe ser mayor que :value.',
+    ],
     'gte' => [
         'numeric' => ':Attribute debe ser mayor o igual a :value.',
     ],

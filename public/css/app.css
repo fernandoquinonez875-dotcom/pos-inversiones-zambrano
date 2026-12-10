@@ -83,3 +83,9 @@ tr.fila-baja td { background: #fffbeb; }
 .detalle { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
 .detalle dt { font-size: 13px; color: #6b7280; }
 .detalle dd { margin: 2px 0 0; font-size: 16px; }
+
+/* Líneas de detalle (compras, facturas, requisiciones) */
+.tabla-lineas select { min-width: 240px; }
+.tabla-lineas input[type=number] { min-width: 110px; }
+.tabla-lineas td { vertical-align: top; }
+.encabezado form { margin: 0; }

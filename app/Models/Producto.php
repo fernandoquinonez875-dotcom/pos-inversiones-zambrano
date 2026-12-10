@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FormatoCantidad;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Producto extends ModelBase
 {
+    use FormatoCantidad;
+
     protected $table = 'productos';
 
     protected $fillable = [
@@ -59,7 +62,6 @@ class Producto extends ModelBase
         return $this->hasMany(HistorialPrecio::class, 'producto_id');
     }
 
-    // Para mostrar 10.00 como 10 y 2.50 como 2.5
     public function getExistenciaTextoAttribute(): string
     {
         return $this->sinCerosFinales($this->existencia_actual);
@@ -73,12 +75,5 @@ class Producto extends ModelBase
     public function getExistenciaBajaAttribute(): bool
     {
         return (float) $this->existencia_actual <= (float) $this->existencia_minima;
-    }
-
-    private function sinCerosFinales($valor): string
-    {
-        $texto = rtrim(rtrim((string) $valor, '0'), '.');
-
-        return $texto === '' ? '0' : $texto;
     }
 }

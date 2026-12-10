@@ -13,6 +13,7 @@
             <nav>
                 <a href="{{ route('inicio') }}">Inicio</a>
                 <a href="{{ route('productos.index') }}">Productos</a>
+                <a href="{{ route('compras.index') }}">Compras</a>
                 <span>{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -29,6 +30,10 @@
         @if (session('error'))
             <div class="alerta alerta-error">{{ session('error') }}</div>
         @endif
+        {{-- Errores de reglas de negocio (por ejemplo, una compra ya recibida) --}}
+        @error('general')
+            <div class="alerta alerta-error">{{ $message }}</div>
+        @enderror
 
         @yield('contenido')
     </main>
