@@ -62,6 +62,12 @@ class Producto extends ModelBase
         return $this->hasMany(HistorialPrecio::class, 'producto_id');
     }
 
+    // Líneas de factura donde aparece el producto (sus ventas).
+    public function detallesFactura(): HasMany
+    {
+        return $this->hasMany(DetalleFactura::class, 'producto_id');
+    }
+
     public function getExistenciaTextoAttribute(): string
     {
         return $this->sinCerosFinales($this->existencia_actual);

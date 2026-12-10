@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             ProductoSeeder::class,
             CompraSeeder::class,
             RequisicionSeeder::class,
+            FacturaSeeder::class,
         ]);
     }
 }

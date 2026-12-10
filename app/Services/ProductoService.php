@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Producto;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 // Reglas de negocio de productos. Recibe datos ya validados.
 class ProductoService
@@ -64,14 +63,9 @@ class ProductoService
         });
     }
 
-    // La tabla de líneas de factura se crea en el módulo de Facturación.
-    // Mientras no exista, ningún producto tiene ventas.
+    // Tiene ventas si aparece en alguna línea de factura.
     private function tieneVentas(Producto $producto): bool
     {
-        if (! Schema::hasTable('detalle_facturas')) {
-            return false;
-        }
-
-        return DB::table('detalle_facturas')->where('producto_id', $producto->id)->exists();
+        return $producto->detallesFactura()->exists();
     }
 }

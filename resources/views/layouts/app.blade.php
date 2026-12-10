@@ -12,6 +12,7 @@
             <span class="marca">{{ config('app.name') }}</span>
             <nav>
                 <a href="{{ route('inicio') }}">Inicio</a>
+                <a href="{{ route('facturas.index') }}">Facturación</a>
                 <a href="{{ route('productos.index') }}">Productos</a>
                 <a href="{{ route('compras.index') }}">Compras</a>
                 <a href="{{ route('requisiciones.index') }}">Requisiciones</a>

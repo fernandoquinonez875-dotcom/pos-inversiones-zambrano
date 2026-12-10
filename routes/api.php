@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\CompraController;
+use App\Http\Controllers\Api\FacturaController;
 use App\Http\Controllers\Api\ProductoController;
 use App\Http\Controllers\Api\RequisicionController;
 use Illuminate\Support\Facades\Route;
@@ -46,4 +47,14 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/requisiciones/{id}/recibir', [RequisicionController::class, 'recibir'])->whereNumber('id');
     Route::post('/requisiciones/{id}/cancelar', [RequisicionController::class, 'cancelar'])->whereNumber('id');
     Route::post('/requisiciones/{id}/restaurar', [RequisicionController::class, 'restaurar'])->whereNumber('id');
+
+    // Facturación (ventas)
+    Route::get('/facturas', [FacturaController::class, 'index']);
+    Route::get('/facturas/papelera', [FacturaController::class, 'papelera']);
+    Route::post('/facturas', [FacturaController::class, 'store']);
+    Route::get('/facturas/{id}', [FacturaController::class, 'show'])->whereNumber('id');
+    Route::put('/facturas/{id}', [FacturaController::class, 'update'])->whereNumber('id');
+    Route::delete('/facturas/{id}', [FacturaController::class, 'destroy'])->whereNumber('id');
+    Route::post('/facturas/{id}/anular', [FacturaController::class, 'anular'])->whereNumber('id');
+    Route::post('/facturas/{id}/restaurar', [FacturaController::class, 'restaurar'])->whereNumber('id');
 });

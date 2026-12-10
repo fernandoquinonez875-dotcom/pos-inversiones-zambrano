@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CategoriaController;
 use App\Http\Controllers\Web\CompraController;
+use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\ProductoController;
 use App\Http\Controllers\Web\RequisicionController;
@@ -56,4 +57,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/requisiciones/{id}/recibir', [RequisicionController::class, 'recibir'])->whereNumber('id')->name('requisiciones.recibir');
     Route::post('/requisiciones/{id}/cancelar', [RequisicionController::class, 'cancelar'])->whereNumber('id')->name('requisiciones.cancelar');
     Route::post('/requisiciones/{id}/restaurar', [RequisicionController::class, 'restaurar'])->whereNumber('id')->name('requisiciones.restaurar');
+
+    // Facturación (ventas)
+    Route::get('/facturas', [FacturaController::class, 'index'])->name('facturas.index');
+    Route::get('/facturas/papelera', [FacturaController::class, 'papelera'])->name('facturas.papelera');
+    Route::get('/facturas/crear', [FacturaController::class, 'create'])->name('facturas.create');
+    Route::post('/facturas', [FacturaController::class, 'store'])->name('facturas.store');
+    Route::get('/facturas/{id}', [FacturaController::class, 'show'])->whereNumber('id')->name('facturas.show');
+    Route::get('/facturas/{id}/editar', [FacturaController::class, 'edit'])->whereNumber('id')->name('facturas.edit');
+    Route::put('/facturas/{id}', [FacturaController::class, 'update'])->whereNumber('id')->name('facturas.update');
+    Route::delete('/facturas/{id}', [FacturaController::class, 'destroy'])->whereNumber('id')->name('facturas.destroy');
+    Route::post('/facturas/{id}/anular', [FacturaController::class, 'anular'])->whereNumber('id')->name('facturas.anular');
+    Route::post('/facturas/{id}/restaurar', [FacturaController::class, 'restaurar'])->whereNumber('id')->name('facturas.restaurar');
 });
