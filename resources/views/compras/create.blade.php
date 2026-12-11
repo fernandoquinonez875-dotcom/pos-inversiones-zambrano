@@ -3,14 +3,14 @@
 @section('titulo', 'Nueva compra')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Nueva compra</h1>
     </div>
 
-    <div class="tarjeta">
-        <form method="POST" action="{{ route('compras.store') }}">
+    <x-panel>
+        <form method="POST" action="{{ route('compras.store') }}" id="form-compra" novalidate>
             @csrf
             @include('compras._form')
         </form>
-    </div>
+    </x-panel>
 @endsection

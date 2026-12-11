@@ -3,15 +3,15 @@
 @section('titulo', 'Editar compra')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Editar compra {{ $compra->numero_documento }}</h1>
     </div>
 
-    <div class="tarjeta">
-        <form method="POST" action="{{ route('compras.update', $compra->id) }}">
+    <x-panel>
+        <form method="POST" action="{{ route('compras.update', $compra->id) }}" id="form-compra" novalidate>
             @csrf
             @method('PUT')
             @include('compras._form')
         </form>
-    </div>
+    </x-panel>
 @endsection

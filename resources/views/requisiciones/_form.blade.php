@@ -1,8 +1,9 @@
 {{-- Campos compartidos de crear y editar. Recibe: $productos y, al editar, $requisicion --}}
 @php
+    $editando = isset($requisicion);
     $lineaVacia = ['producto_id' => '', 'cantidad_solicitada' => ''];
 
-    $lineasIniciales = isset($requisicion)
+    $lineasIniciales = $editando
         ? $requisicion->detalles->map(fn ($d) => [
             'producto_id' => $d->producto_id,
             'cantidad_solicitada' => $d->cantidad_solicitada,
@@ -18,59 +19,43 @@
     $siguiente = max(array_map('intval', array_keys($lineas))) + 1;
 @endphp
 
-<div class="rejilla-form">
-    <div>
-        <label for="fecha_solicitud">Fecha de solicitud</label>
-        <input type="date" id="fecha_solicitud" name="fecha_solicitud" max="{{ now()->toDateString() }}"
-               value="{{ old('fecha_solicitud', isset($requisicion) ? $requisicion->fecha_solicitud->toDateString() : now()->toDateString()) }}" required>
-        @error('fecha_solicitud') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
+<p class="nota-obligatorios">Los campos marcados con <span class="campo-obligatorio" aria-hidden="true">*</span> son obligatorios.</p>
 
-    <div>
-        <label for="solicitado_por">Solicitado por</label>
-        <input type="text" id="solicitado_por" name="solicitado_por" maxlength="100"
-               value="{{ old('solicitado_por', $requisicion->solicitado_por ?? auth()->user()->name) }}" required>
-        @error('solicitado_por') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
-</div>
+<x-grupo-campos titulo="Datos de la requisición"
+                :descripcion="$editando ? 'Solo se puede editar mientras esté pendiente.' : 'El número se asigna solo al guardar.'">
+    <x-campo etiqueta="Solicitado por" nombre="solicitado_por" :obligatorio="true">
+        <input type="text" id="solicitado_por" name="solicitado_por" maxlength="100" required
+               value="{{ old('solicitado_por', $requisicion->solicitado_por ?? auth()->user()->name) }}">
+    </x-campo>
 
-<label for="observaciones">Observaciones</label>
-<textarea id="observaciones" name="observaciones" rows="2" maxlength="500">{{ old('observaciones', $requisicion->observaciones ?? '') }}</textarea>
-@error('observaciones') <div class="error-campo">{{ $message }}</div> @enderror
+    <x-campo etiqueta="Fecha de solicitud" nombre="fecha_solicitud" :obligatorio="true">
+        <input type="date" id="fecha_solicitud" name="fecha_solicitud" max="{{ now()->toDateString() }}" required
+               value="{{ old('fecha_solicitud', $editando ? $requisicion->fecha_solicitud->toDateString() : now()->toDateString()) }}">
+    </x-campo>
 
-<h2 style="font-size: 18px; margin: 22px 0 8px;">Productos que se piden a la bodega</h2>
-@error('detalles') <div class="alerta alerta-error">{{ $message }}</div> @enderror
+    <x-campo etiqueta="Observaciones" nombre="observaciones" class="campo-completo"
+             ayuda="Opcional. Por ejemplo, si algo es urgente o cómo se debe entregar.">
+        <textarea id="observaciones" name="observaciones" rows="3" maxlength="500">{{ old('observaciones', $requisicion->observaciones ?? '') }}</textarea>
+    </x-campo>
+</x-grupo-campos>
 
-<div data-lineas data-siguiente="{{ $siguiente }}">
-    <div class="tabla-caja">
-        <table class="tabla-lineas">
-            <thead>
-                <tr>
-                    <th>Producto</th>
-                    <th>Cantidad solicitada</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody data-lineas-cuerpo>
-                @foreach ($lineas as $i => $linea)
-                    @include('requisiciones._linea', ['i' => $i, 'linea' => $linea])
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+<x-lineas titulo="Productos que se piden a la bodega" :siguiente="$siguiente" :error="$errors->first('detalles')"
+          descripcion="La cantidad recibida se anota cuando llega el pedido; puede ser menor a la solicitada.">
+    <x-slot:encabezado>
+        <th scope="col" class="col-flexible">Producto</th>
+        <th scope="col" class="col-cantidad">Cantidad solicitada</th>
+    </x-slot:encabezado>
 
-    <template data-plantilla>
+    @foreach ($lineas as $i => $linea)
+        @include('requisiciones._linea', ['i' => $i, 'linea' => $linea])
+    @endforeach
+
+    <x-slot:plantilla>
         @include('requisiciones._linea', ['i' => '__I__', 'linea' => []])
-    </template>
+    </x-slot:plantilla>
+</x-lineas>
 
-    <button type="button" class="boton boton-sec" data-agregar-linea style="margin-top: 10px;">+ Agregar producto</button>
+<div class="formulario-acciones">
+    <x-boton :href="$editando ? route('requisiciones.show', $requisicion->id) : route('requisiciones.index')" variante="secundario">Cancelar</x-boton>
+    <x-boton tipo="submit">{{ $editando ? 'Guardar cambios' : 'Guardar requisición' }}</x-boton>
 </div>
-
-<div class="acciones" style="margin-top: 20px;">
-    <button type="submit" class="boton">Guardar</button>
-    <a href="{{ isset($requisicion) ? route('requisiciones.show', $requisicion->id) : route('requisiciones.index') }}" class="boton boton-sec">Cancelar</a>
-</div>
-
-@push('scripts')
-    <script src="{{ asset('js/lineas.js') }}"></script>
-@endpush

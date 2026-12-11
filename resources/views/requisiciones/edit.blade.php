@@ -3,15 +3,15 @@
 @section('titulo', 'Editar requisición')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Editar requisición {{ $requisicion->numero_requisicion }}</h1>
     </div>
 
-    <div class="tarjeta">
-        <form method="POST" action="{{ route('requisiciones.update', $requisicion->id) }}">
+    <x-panel>
+        <form method="POST" action="{{ route('requisiciones.update', $requisicion->id) }}" id="form-requisicion" novalidate>
             @csrf
             @method('PUT')
             @include('requisiciones._form')
         </form>
-    </div>
+    </x-panel>
 @endsection

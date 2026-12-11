@@ -3,15 +3,14 @@
 @section('titulo', 'Nueva requisición')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Nueva requisición</h1>
     </div>
 
-    <div class="tarjeta">
-        <p class="nota" style="margin-top: 0;">El número de requisición lo asigna el sistema al guardar.</p>
-        <form method="POST" action="{{ route('requisiciones.store') }}">
+    <x-panel>
+        <form method="POST" action="{{ route('requisiciones.store') }}" id="form-requisicion" novalidate>
             @csrf
             @include('requisiciones._form')
         </form>
-    </div>
+    </x-panel>
 @endsection

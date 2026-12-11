@@ -1,66 +1,85 @@
+{{-- Resultado del listado: tabla, pie con paginación o estado vacío.
+     Es lo que devuelve el controlador cuando la petición es AJAX. Recibe: $compras y $papelera. --}}
+@php
+    $hayFiltros = request()->filled('q') || request()->filled('estado')
+        || request()->filled('fecha_desde') || request()->filled('fecha_hasta');
+@endphp
+
 @if ($compras->total() > 0)
-    <p class="resumen">Mostrando {{ $compras->firstItem() }} a {{ $compras->lastItem() }} de {{ $compras->total() }} compras</p>
-
-    <div class="tabla-caja">
-        <table>
-            <thead>
+    <x-tabla :etiqueta="$papelera ? 'Compras en la papelera' : 'Lista de compras'">
+        <thead>
+            <tr>
+                <th scope="col">Documento</th>
+                <th scope="col" class="col-flexible">Proveedor</th>
+                <th scope="col">Fecha</th>
+                <th scope="col" class="num">Productos</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-acciones"><span class="solo-lector">Acciones</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($compras as $compra)
                 <tr>
-                    <th>Documento</th>
-                    <th>Proveedor</th>
-                    <th>Fecha</th>
-                    <th class="num">Productos</th>
-                    <th class="num">Total</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($compras as $compra)
-                    <tr>
-                        <td>{{ $compra->numero_documento }}</td>
-                        <td>{{ $compra->proveedor }}</td>
-                        <td>{{ $compra->fecha->format('d/m/Y') }}</td>
-                        <td class="num">{{ $compra->detalles_count }}</td>
-                        <td class="num">L {{ number_format($compra->total, 2) }}</td>
-                        <td>
-                            <span class="etiqueta {{ $compra->estaPendiente() ? 'etiqueta-amarilla' : 'etiqueta-verde' }}">
-                                {{ ucfirst($compra->estado) }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="acciones-fila">
-                                @if ($papelera)
-                                    <form method="POST" action="{{ route('compras.restaurar', $compra->id) }}">
+                    <td>
+                        @if ($papelera)
+                            <span class="recortar recortar-codigo">{{ $compra->numero_documento }}</span>
+                        @else
+                            <a href="{{ route('compras.show', $compra->id) }}" class="recortar recortar-codigo enlace-fila">{{ $compra->numero_documento }}</a>
+                        @endif
+                    </td>
+                    <td class="col-flexible"><span class="recortar">{{ $compra->proveedor }}</span></td>
+                    <td>{{ $compra->fecha->format('d/m/Y') }}</td>
+                    <td class="num">{{ number_format($compra->detalles_count) }}</td>
+                    <td class="num"><x-dinero :valor="$compra->total" /></td>
+                    <td><x-badge :estado="$compra->estado" /></td>
+                    <td class="col-acciones">
+                        <div class="acciones-tabla">
+                            @if ($papelera)
+                                <form method="POST" action="{{ route('compras.restaurar', $compra->id) }}">
+                                    @csrf
+                                    <x-boton tipo="submit" variante="secundario" icono="restaurar" peq>Restaurar</x-boton>
+                                </form>
+                            @else
+                                <x-boton-icono icono="ver" etiqueta="Ver detalle" :href="route('compras.show', $compra->id)" />
+                                {{-- Una compra recibida ya sumó existencia: no se edita ni se elimina --}}
+                                @if ($compra->estaPendiente())
+                                    <x-boton-icono icono="editar" etiqueta="Editar" :href="route('compras.edit', $compra->id)" />
+                                    <form method="POST" action="{{ route('compras.destroy', $compra->id) }}"
+                                          data-confirmar="Eliminar compra"
+                                          data-confirmar-mensaje="La compra «{{ $compra->numero_documento }}» de {{ $compra->proveedor }} pasará a la papelera."
+                                          data-confirmar-boton="Eliminar compra">
                                         @csrf
-                                        <button type="submit" class="boton boton-ok boton-peq">Restaurar</button>
+                                        @method('DELETE')
+                                        <x-boton-icono icono="eliminar" etiqueta="Eliminar" tipo="submit" :peligro="true" />
                                     </form>
-                                @else
-                                    <a class="boton boton-sec boton-peq" href="{{ route('compras.show', $compra->id) }}">Ver</a>
-                                    @if ($compra->estaPendiente())
-                                        <a class="boton boton-peq" href="{{ route('compras.edit', $compra->id) }}">Editar</a>
-                                        <form method="POST" action="{{ route('compras.destroy', $compra->id) }}"
-                                              onsubmit="return confirm('¿Eliminar la compra {{ e($compra->numero_documento) }}?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="boton boton-peligro boton-peq">Eliminar</button>
-                                        </form>
-                                    @endif
                                 @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </x-tabla>
 
-    {{ $compras->links() }}
+    <div class="tabla-pie">
+        <p data-listado-resumen>
+            Mostrando <strong>{{ $compras->firstItem() }}-{{ $compras->lastItem() }}</strong>
+            de <strong>{{ number_format($compras->total()) }}</strong> {{ $compras->total() === 1 ? 'compra' : 'compras' }}
+        </p>
+        {{ $compras->links() }}
+    </div>
+@elseif ($papelera && ! $hayFiltros)
+    <x-estado-vacio titulo="La papelera está vacía" mensaje="Aquí aparecen las compras eliminadas, para restaurarlas si hace falta."
+                    icono="papelera" data-listado-resumen />
+@elseif ($hayFiltros)
+    <x-estado-vacio titulo="No hay compras con esos criterios" mensaje="Prueba con otro documento o proveedor, cambia las fechas o limpia los filtros."
+                    data-listado-resumen>
+        <x-boton :href="request()->url()" variante="secundario" data-listado-limpiar>Limpiar filtros</x-boton>
+    </x-estado-vacio>
 @else
-    <p class="vacio">
-        @if ($papelera)
-            La papelera está vacía.
-        @else
-            No se encontraron compras con esos criterios.
-        @endif
-    </p>
+    <x-estado-vacio titulo="Todavía no hay compras" mensaje="Registra la primera compra a un proveedor. La existencia sube cuando la marcas como recibida."
+                    icono="compras" data-listado-resumen>
+        <x-boton :href="route('compras.create')" icono="agregar">Nueva compra</x-boton>
+    </x-estado-vacio>
 @endif

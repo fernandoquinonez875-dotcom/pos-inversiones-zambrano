@@ -3,23 +3,13 @@
 @section('titulo', 'Compras')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Compras</h1>
         <div class="acciones">
-            <a href="{{ route('compras.papelera') }}" class="boton boton-sec">Papelera</a>
-            <a href="{{ route('compras.create') }}" class="boton">Nueva compra</a>
+            <x-boton :href="route('compras.papelera')" variante="secundario" icono="papelera">Papelera</x-boton>
+            <x-boton :href="route('compras.create')" icono="agregar">Nueva compra</x-boton>
         </div>
     </div>
 
-    <div class="tarjeta">
-        @include('compras._filtros', ['accion' => route('compras.index')])
-
-        <div id="listado">
-            @include('compras._tabla', ['papelera' => false])
-        </div>
-    </div>
+    @include('compras._listado', ['accion' => route('compras.index'), 'papelera' => false])
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('js/listado.js') }}"></script>
-@endpush
