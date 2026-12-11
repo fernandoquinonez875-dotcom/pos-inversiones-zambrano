@@ -1,98 +1,137 @@
 @extends('layouts.app')
 
-@section('titulo', 'Nueva venta')
+@section('titulo', 'Nueva factura')
+
+@php
+    // Catálogo para la búsqueda: solo productos activos con existencia (los manda el controlador)
+    $plurales = ['unidad' => 'unidades', 'libra' => 'libras', 'caja' => 'cajas'];
+    $catalogo = $productos->map(fn ($producto) => [
+        'id' => $producto->id,
+        'codigo' => $producto->codigo,
+        'nombre' => $producto->nombre,
+        'unidad' => $producto->unidad_medida,
+        'unidades' => $plurales[$producto->unidad_medida] ?? $producto->unidad_medida,
+        'precio' => (float) $producto->precio_venta,
+        'existencia' => (float) $producto->existencia_actual,
+    ])->values();
+    $porId = $catalogo->keyBy('id');
+
+    // Si el servidor rechazó la factura, el ticket se rearma con lo que se había escrito
+    $lineas = collect(old('detalles', []))->filter(fn ($linea) => is_array($linea));
+    $siguiente = $lineas->keys()->map(fn ($clave) => (int) $clave)->max() + 1;
+    $metodo = old('metodo_pago', 'efectivo');
+@endphp
 
 @section('contenido')
-    @php
-        $lineaVacia = ['producto_id' => '', 'cantidad' => ''];
+    <form method="POST" action="{{ route('facturas.store') }}" class="venta" id="form-venta" novalidate data-venta>
+        @csrf
 
-        // Si la validación falló se muestran las líneas que se habían escrito.
-        $lineas = old('detalles', [$lineaVacia]);
-        $lineas = is_array($lineas) ? array_filter($lineas, 'is_array') : [];
-        if (empty($lineas)) {
-            $lineas = [$lineaVacia];
-        }
-        $siguiente = max(array_map('intval', array_keys($lineas))) + 1;
-    @endphp
+        {{-- Izquierda: buscar y agregar productos --}}
+        <section class="panel venta-busqueda" aria-labelledby="venta-titulo">
+            <div class="venta-busqueda-cabecera">
+                <h1 id="venta-titulo">Nueva factura</h1>
 
-    <div class="encabezado">
-        <h1>Nueva venta</h1>
-    </div>
-
-    <div class="tarjeta">
-        <form method="POST" action="{{ route('facturas.store') }}"
-              onsubmit="return confirm('¿Emitir la factura? Se descontará la existencia de los productos.');">
-            @csrf
-
-            <div class="rejilla-form">
-                <div>
-                    <label for="cliente">Cliente</label>
-                    <input type="text" id="cliente" name="cliente" maxlength="150" value="{{ old('cliente') }}" placeholder="Consumidor final">
-                    <div class="nota">Si se deja vacío queda como "Consumidor final".</div>
-                    @error('cliente') <div class="error-campo">{{ $message }}</div> @enderror
-                </div>
-
-                <div>
-                    <label for="metodo_pago">Método de pago</label>
-                    <select id="metodo_pago" name="metodo_pago" required>
-                        <option value="efectivo" @selected(old('metodo_pago', 'efectivo') === 'efectivo')>Efectivo</option>
-                        <option value="transferencia" @selected(old('metodo_pago') === 'transferencia')>Transferencia</option>
-                    </select>
-                    @error('metodo_pago') <div class="error-campo">{{ $message }}</div> @enderror
+                <div class="campo">
+                    <label for="buscar-producto" class="campo-etiqueta">Buscar producto</label>
+                    <div class="control-icono">
+                        <x-icono nombre="buscar" :tamano="18" />
+                        <input type="search" id="buscar-producto" placeholder="Código o nombre" autocomplete="off" spellcheck="false"
+                               role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="venta-resultados"
+                               aria-describedby="buscar-ayuda" data-buscar>
+                    </div>
+                    <p class="campo-ayuda" id="buscar-ayuda">
+                        Flechas para elegir, Enter para agregar. En la cantidad, Enter vuelve a la búsqueda.
+                    </p>
                 </div>
             </div>
 
-            <h2 style="font-size: 18px; margin: 22px 0 8px;">Productos</h2>
-            @error('detalles') <div class="alerta alerta-error">{{ $message }}</div> @enderror
+            <ul class="venta-resultados" id="venta-resultados" role="listbox" aria-label="Productos encontrados" data-resultados></ul>
+            <p class="venta-resultados-pie" data-resultados-pie></p>
 
-            @if ($productos->isEmpty())
-                <div class="alerta alerta-error">No hay productos activos con existencia para vender.</div>
+            @if ($catalogo->isEmpty())
+                <x-estado-vacio titulo="No hay productos para vender"
+                                mensaje="Solo se venden productos activos con existencia. Registra una compra o una requisición para reponer.">
+                    <x-boton :href="route('productos.index')" variante="secundario">Ir a productos</x-boton>
+                </x-estado-vacio>
             @endif
 
-            <div data-lineas data-siguiente="{{ $siguiente }}">
-                <div class="tabla-caja">
-                    <table class="tabla-lineas">
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th>Cantidad</th>
-                                <th>Precio (L)</th>
-                                <th class="num">Subtotal</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody data-lineas-cuerpo>
-                            @foreach ($lineas as $i => $linea)
-                                @include('facturas._linea', ['i' => $i, 'linea' => $linea])
-                            @endforeach
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="3" class="num">Total</th>
-                                <th class="num">L <span data-total>0.00</span></th>
-                                <th></th>
-                            </tr>
-                        </tfoot>
-                    </table>
+            <noscript>
+                <p class="venta-sin-js">Para vender hace falta tener JavaScript activado en el navegador.</p>
+            </noscript>
+        </section>
+
+        {{-- Derecha: el ticket --}}
+        <aside class="ticket" aria-labelledby="ticket-titulo">
+            <header class="ticket-cabecera">
+                <h2 id="ticket-titulo">Ticket</h2>
+                <span class="ticket-cuenta" data-cuenta>
+                    {{ $lineas->count() === 1 ? '1 producto' : $lineas->count().' productos' }}
+                </span>
+            </header>
+
+            @error('detalles')
+                <p class="campo-error ticket-error-general" role="alert">
+                    <x-icono nombre="error" :tamano="16" />
+                    <span>{{ $message }}</span>
+                </p>
+            @enderror
+
+            <div class="ticket-cuerpo" data-ticket-cuerpo>
+                <ol class="ticket-lineas" aria-label="Productos del ticket" data-lineas>
+                    @foreach ($lineas as $clave => $linea)
+                        @include('facturas._linea', [
+                            'i' => $clave,
+                            'productoId' => $linea['producto_id'] ?? '',
+                            'producto' => $porId->get((int) ($linea['producto_id'] ?? 0)),
+                            'cantidad' => $linea['cantidad'] ?? '',
+                        ])
+                    @endforeach
+                </ol>
+
+                <p class="ticket-vacio" data-ticket-vacio @if ($lineas->isNotEmpty()) hidden @endif>
+                    Busca un producto y presiona Enter para agregarlo.
+                </p>
+            </div>
+
+            <template data-plantilla-linea>
+                @include('facturas._linea', ['i' => '__I__', 'productoId' => '', 'producto' => null, 'cantidad' => '1'])
+            </template>
+
+            <div class="ticket-pie">
+                <x-campo etiqueta="Cliente" nombre="cliente">
+                    <input type="text" id="cliente" name="cliente" maxlength="150" value="{{ old('cliente') }}"
+                           placeholder="Consumidor final" autocomplete="off">
+                </x-campo>
+
+                <fieldset class="metodo-pago">
+                    <legend class="campo-etiqueta">Método de pago</legend>
+                    <div class="metodo-opciones">
+                        <label class="metodo-opcion">
+                            <input type="radio" name="metodo_pago" value="efectivo" @checked($metodo !== 'transferencia')>
+                            <span>Efectivo</span>
+                        </label>
+                        <label class="metodo-opcion">
+                            <input type="radio" name="metodo_pago" value="transferencia" @checked($metodo === 'transferencia')>
+                            <span>Transferencia</span>
+                        </label>
+                    </div>
+                    @error('metodo_pago')
+                        <p class="campo-error"><x-icono nombre="error" :tamano="16" /><span>{{ $message }}</span></p>
+                    @enderror
+                </fieldset>
+
+                <div class="ticket-total">
+                    <span class="ticket-total-etiqueta">Total</span>
+                    <strong class="ticket-total-valor" data-total>L. 0.00</strong>
                 </div>
 
-                <template data-plantilla>
-                    @include('facturas._linea', ['i' => '__I__', 'linea' => []])
-                </template>
-
-                <button type="button" class="boton boton-sec" data-agregar-linea style="margin-top: 10px;">+ Agregar producto</button>
+                <x-boton tipo="submit" icono="check" :ancho="true" :brillo="true" data-emitir>Emitir factura</x-boton>
+                <p class="ticket-nota" data-motivo aria-live="polite">El total final lo calcula el sistema con el precio vigente.</p>
             </div>
 
-            <p class="nota">El precio es el precio de venta actual de cada producto. El total final lo calcula el sistema.</p>
+            <p class="solo-lector" aria-live="polite" data-anuncio></p>
+        </aside>
 
-            <div class="acciones" style="margin-top: 20px;">
-                <button type="submit" class="boton boton-ok">Emitir factura</button>
-                <a href="{{ route('facturas.index') }}" class="boton boton-sec">Cancelar</a>
-            </div>
-        </form>
-    </div>
+        <script type="application/json" id="catalogo-venta" data-siguiente="{{ $siguiente }}">@json($catalogo)</script>
+    </form>
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('js/lineas.js') }}"></script>
-@endpush

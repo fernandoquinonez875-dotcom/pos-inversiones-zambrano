@@ -1,33 +1,46 @@
-{{-- Una fila de producto de la venta. Recibe: $i (índice), $linea, $productos --}}
+{{-- Una línea del ticket. Recibe: $i (clave de la línea), $productoId, $producto (datos del catálogo o null) y $cantidad.
+     Con $i = '__I__' sirve de plantilla: el script completa el nombre, el precio y la unidad.
+     El precio solo se muestra: no se envía, lo pone el servidor al emitir. --}}
 @php
-    $elegido = $productos->firstWhere('id', $linea['producto_id'] ?? null);
+    $plantilla = $i === '__I__';
+    $nombre = $producto['nombre'] ?? ($plantilla ? '' : 'Producto sin existencia');
+    $error = $plantilla ? null : ($errors->first("detalles.$i.cantidad") ?: $errors->first("detalles.$i.producto_id"));
+    $cantidadNumero = is_numeric($cantidad) ? (float) $cantidad : 0;
 @endphp
-<tr data-linea>
-    <td>
-        <select name="detalles[{{ $i }}][producto_id]" data-producto required>
-            <option value="">Seleccione...</option>
-            @foreach ($productos as $producto)
-                <option value="{{ $producto->id }}" data-precio="{{ $producto->precio_venta }}"
-                        @selected(($linea['producto_id'] ?? '') == $producto->id)>
-                    {{ $producto->codigo }} - {{ $producto->nombre }} · hay {{ $producto->existencia_texto }} {{ $producto->unidad_medida }}
-                </option>
-            @endforeach
-        </select>
-        @if ($errors->has("detalles.$i.producto_id"))
-            <div class="error-campo">{{ $errors->first("detalles.$i.producto_id") }}</div>
-        @endif
-    </td>
-    <td>
-        <input type="number" name="detalles[{{ $i }}][cantidad]" step="0.01" min="0.01"
-               value="{{ $linea['cantidad'] ?? '' }}" data-cantidad required>
-        @if ($errors->has("detalles.$i.cantidad"))
-            <div class="error-campo">{{ $errors->first("detalles.$i.cantidad") }}</div>
-        @endif
-    </td>
-    <td>
-        {{-- Solo para mostrar: no tiene name, el precio lo pone el servidor --}}
-        <input type="number" value="{{ $elegido->precio_venta ?? '' }}" data-precio readonly tabindex="-1">
-    </td>
-    <td class="num">L <span data-subtotal>0.00</span></td>
-    <td><button type="button" class="boton boton-peligro boton-peq" data-quitar-linea>Quitar</button></td>
-</tr>
+<li class="ticket-linea" data-linea data-clave="{{ $i }}">
+    <span class="ticket-resalte" aria-hidden="true"></span>
+    <input type="hidden" name="detalles[{{ $i }}][producto_id]" value="{{ $productoId }}" data-producto>
+
+    <div class="ticket-linea-cabecera">
+        <span class="ticket-nombre recortar" data-nombre>{{ $nombre }}</span>
+        <button type="button" class="boton-icono" aria-label="Quitar {{ $nombre }}" data-tooltip="Quitar del ticket" data-quitar-linea>
+            <x-icono nombre="cerrar" :tamano="18" />
+        </button>
+    </div>
+
+    <div class="ticket-linea-cifras">
+        <label for="cantidad-{{ $i }}" class="solo-lector" data-etiqueta-cantidad>Cantidad de {{ $nombre }}</label>
+        <div class="control-sufijo ticket-cantidad">
+            <input type="number" id="cantidad-{{ $i }}" name="detalles[{{ $i }}][cantidad]" value="{{ $cantidad }}"
+                   step="0.01" min="0.01" inputmode="decimal" required data-cantidad
+                   @if ($producto) max="{{ $producto['existencia'] }}" @endif
+                   @if ($error) aria-invalid="true" aria-describedby="error-linea-{{ $i }}" @endif>
+            <span class="sufijo" aria-hidden="true" data-unidad>
+                @if ($producto)<x-unidad :unidad="$producto['unidad']" :cantidad="$cantidadNumero" />@endif
+            </span>
+        </div>
+        <span class="ticket-precio">
+            <span aria-hidden="true">×</span>
+            <span class="solo-lector">a</span>
+            <span data-precio>@if ($producto)<x-dinero :valor="$producto['precio']" />@endif</span>
+        </span>
+        <span class="ticket-subtotal" data-subtotal>
+            @if ($producto)<x-dinero :valor="round($cantidadNumero * $producto['precio'], 2)" />@endif
+        </span>
+    </div>
+
+    <p class="campo-error" id="error-linea-{{ $i }}" data-error-linea @unless ($error) hidden @endunless>
+        <x-icono nombre="error" :tamano="16" />
+        <span data-error-texto>{{ $error }}</span>
+    </p>
+</li>
