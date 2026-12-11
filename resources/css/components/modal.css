@@ -1,0 +1,116 @@
+/* Modal con <dialog>: fondo oscurecido, centrado, entra con una escala corta. */
+
+.modal {
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 4rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-flotante);
+    color: var(--tinta);
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+        opacity 160ms var(--curva-salida),
+        transform 160ms var(--curva-salida),
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+}
+
+.modal[open] {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: var(--dur-ventana);
+}
+
+@starting-style {
+    .modal[open] {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+.modal::backdrop {
+    background: rgb(10 26 107 / 0.45);
+    opacity: 0;
+    transition:
+        opacity 160ms var(--curva-salida),
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+}
+
+.modal[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--dur-ventana);
+}
+
+@starting-style {
+    .modal[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.modal-cuerpo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--esp-2) var(--esp-4);
+    padding: var(--esp-6) var(--esp-6) var(--esp-4);
+}
+
+.modal-icono {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--azul-100);
+    color: var(--azul-600);
+}
+
+.modal-peligro .modal-icono {
+    background: var(--rojo-100);
+    color: var(--rojo-600);
+}
+
+.modal-titulo {
+    align-self: center;
+    font-size: var(--texto-18);
+    font-weight: 600;
+}
+
+/* Sin icono, todo va en una sola columna */
+.modal-cuerpo:not(:has(.modal-icono)) {
+    grid-template-columns: 1fr;
+}
+
+.modal-mensaje {
+    grid-column: -2 / -1;
+    color: var(--tinta-suave);
+}
+
+.modal-contenido {
+    grid-column: 1 / -1;
+}
+
+.modal-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--esp-2);
+    padding: var(--esp-4) var(--esp-6) var(--esp-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal,
+    .modal[open] {
+        transform: none;
+    }
+
+    @starting-style {
+        .modal[open] {
+            transform: none;
+        }
+    }
+}

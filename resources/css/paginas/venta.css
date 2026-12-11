@@ -1,0 +1,397 @@
+/* Nueva factura: búsqueda de productos a la izquierda y ticket a la derecha.
+   La pantalla ocupa el alto de la ventana: las listas se desplazan por dentro
+   y el total con "Emitir factura" siempre queda a la vista. */
+
+.contenido:has(.venta) {
+    padding-bottom: var(--esp-6);
+}
+
+.venta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    gap: var(--esp-6);
+    /* Alto de la ventana menos la barra superior y los márgenes del contenido */
+    height: calc(100dvh - 6rem);
+    min-height: 36rem;
+}
+
+/* ---------- Búsqueda ---------- */
+
+.venta-busqueda {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: clip;
+}
+
+.venta-busqueda-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    padding: var(--esp-6) var(--esp-6) var(--esp-4);
+    border-bottom: 1px solid var(--borde);
+}
+
+/* La búsqueda es lo que más se usa: caja más alta y letra más grande */
+.venta-busqueda .control-icono > input {
+    height: 3rem;
+    font-size: var(--texto-18);
+}
+
+.venta-resultados {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: var(--esp-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+
+.venta-resultado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+    border-radius: var(--radio-control);
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .venta-resultado:hover {
+        background: var(--azul-050);
+    }
+}
+
+/* Resultado marcado: el que se agrega con Enter */
+.venta-resultado[aria-selected='true'] {
+    background: var(--azul-100);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--azul-600) 35%, white);
+}
+
+/* Un nombre largo se corta en una línea; el completo aparece en el tooltip */
+.resultado-nombre,
+.ticket-nombre {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.resultado-nombre {
+    font-weight: 600;
+}
+
+.resultado-precio {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.resultado-codigo,
+.resultado-existencia {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+.resultado-codigo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.resultado-existencia {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.resultado-existencia.resultado-agotado {
+    color: var(--naranja-700);
+    font-weight: 500;
+}
+
+.venta-resultados-pie {
+    padding: var(--esp-3) var(--esp-6);
+    border-top: 1px solid var(--borde);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+/* Sin resultados: el aviso ocupa el lugar de la lista */
+.venta-resultados-pie-vacio {
+    flex: 1;
+    padding: var(--esp-8) var(--esp-6);
+    border-top: 0;
+    color: var(--tinta);
+    font-size: var(--texto-15);
+    text-align: center;
+}
+
+.venta-sin-js {
+    padding: var(--esp-6);
+    color: var(--rojo-600);
+    font-weight: 500;
+}
+
+/* ---------- Ticket ---------- */
+
+.ticket {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    border: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+    border-radius: var(--radio-panel);
+    background: color-mix(in srgb, var(--azul-600) 6%, white);
+}
+
+.ticket-cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    padding: var(--esp-6) var(--esp-6) var(--esp-3);
+}
+
+.ticket-cabecera h2 {
+    font-size: var(--texto-22);
+}
+
+.ticket-cuenta {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-variant-numeric: tabular-nums;
+}
+
+.ticket-error-general {
+    padding: 0 var(--esp-6) var(--esp-3);
+}
+
+.ticket-cuerpo {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--esp-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ticket-lineas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ticket-linea {
+    position: relative;
+    isolation: isolate;
+    padding: var(--esp-3) var(--esp-2);
+}
+
+.ticket-linea + .ticket-linea {
+    border-top: 1px solid color-mix(in srgb, var(--azul-600) 12%, white);
+}
+
+/* Resaltado de 150 ms al agregar o volver a una línea (solo se anima su opacidad) */
+.ticket-resalte {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radio-control);
+    background: color-mix(in srgb, var(--azul-600) 16%, white);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ticket-linea-cabecera {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+}
+
+.ticket-nombre {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.ticket-linea-cabecera .boton-icono {
+    flex-shrink: 0;
+}
+
+.ticket-linea-cifras {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 9.5rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-2);
+}
+
+.ticket-cantidad > input {
+    padding-right: 4.75rem;
+}
+
+.ticket-precio {
+    overflow: hidden;
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ticket-subtotal {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ticket-linea .campo-error {
+    margin-top: var(--esp-2);
+}
+
+.ticket-vacio {
+    padding: var(--esp-8) var(--esp-4);
+    color: var(--tinta-suave);
+    text-align: center;
+}
+
+/* Pie del ticket: cliente, método de pago, total y Emitir */
+.ticket-pie {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-6) var(--esp-6);
+    border-top: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+}
+
+.metodo-pago {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.metodo-pago legend {
+    margin-bottom: 6px;
+    padding: 0;
+}
+
+/* Dos opciones grandes en lugar de una lista: se cambia con un clic o con las flechas */
+.metodo-opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-1);
+    padding: var(--esp-1);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    background: var(--superficie);
+}
+
+.metodo-opcion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    margin: 0;
+    border-radius: 6px;
+    color: var(--tinta-suave);
+    font-size: var(--texto-15);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-clic) ease, color var(--dur-clic) ease;
+}
+
+/* El radio sigue ahí (teclado y lectores de pantalla), pero no se ve */
+.metodo-opcion input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .metodo-opcion:hover:not(:has(input:checked)) {
+        background: var(--azul-050);
+        color: var(--tinta);
+    }
+}
+
+.metodo-opcion:has(input:checked) {
+    background: var(--azul-600);
+    color: white;
+    font-weight: 600;
+}
+
+.metodo-opcion:has(input:focus-visible) {
+    outline: 2px solid var(--azul-600);
+    outline-offset: 2px;
+}
+
+.ticket-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-3);
+}
+
+.ticket-total-etiqueta {
+    font-size: var(--texto-18);
+    font-weight: 600;
+}
+
+.ticket-total-valor {
+    font-size: var(--texto-36);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* Cifras de millones: se achican para que quepan en una línea */
+.ticket-total-valor.ticket-total-largo {
+    font-size: var(--texto-28);
+}
+
+.ticket-total-valor.ticket-total-muy-largo {
+    font-size: var(--texto-22);
+}
+
+.ticket [data-emitir] {
+    height: 3rem;
+    font-size: var(--texto-18);
+}
+
+.ticket-nota {
+    margin-top: calc(var(--esp-2) * -1);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    text-align: center;
+}
+
+.ticket-nota.ticket-nota-aviso {
+    color: var(--naranja-700);
+    font-weight: 500;
+}
+
+@media (max-width: 72rem) {
+    .venta {
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 21rem);
+    }
+
+    .ticket-total-valor {
+        font-size: var(--texto-28);
+    }
+
+    .ticket-total-valor.ticket-total-largo {
+        font-size: var(--texto-22);
+    }
+
+    .ticket-total-valor.ticket-total-muy-largo {
+        font-size: var(--texto-18);
+    }
+}

@@ -1,0 +1,54 @@
+/* Badge de estado (píldora con texto) y contador del menú. */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: var(--texto-12);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.badge-exito {
+    background: var(--verde-100);
+    color: var(--verde-700);
+}
+
+.badge-peligro {
+    background: var(--rojo-100);
+    color: var(--rojo-600);
+}
+
+.badge-atencion {
+    background: var(--naranja-100);
+    color: var(--naranja-700);
+}
+
+.badge-info {
+    background: var(--azul-100);
+    color: var(--azul-600);
+}
+
+.badge-neutro {
+    background: var(--gris-100);
+    color: var(--tinta-suave);
+}
+
+/* Contador rojo (menú lateral) */
+.contador {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--rojo-600);
+    color: white;
+    font-size: var(--texto-12);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}

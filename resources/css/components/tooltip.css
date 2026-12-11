@@ -1,0 +1,40 @@
+/* Tooltip: aparece con hover o foco de teclado después de 400 ms. */
+
+.tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    max-width: 18rem;
+    padding: 6px var(--esp-2);
+    border-radius: 6px;
+    background: var(--tinta);
+    color: white;
+    font-size: var(--texto-12);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.97);
+    transform-origin: var(--origen, center bottom);
+    transition:
+        opacity 125ms var(--curva-salida),
+        transform 125ms var(--curva-salida);
+}
+
+.tooltip[data-visible] {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Si ya había uno abierto, el siguiente aparece sin espera ni animación */
+.tooltip[data-instantaneo] {
+    transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tooltip {
+        transform: none;
+    }
+}

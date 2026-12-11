@@ -1,0 +1,73 @@
+/* Tokens del diseño: colores, tipografía, espacios, radios, sombras y movimiento.
+   Los colores de marca se midieron del logo. Toda la interfaz usa estas variables. */
+
+:root {
+    /* Azul de marca */
+    --azul-600: #0022A6;
+    --azul-700: #001B85;
+    --azul-900: #0A1A6B;
+    --azul-100: #E8EDFB;
+    --azul-050: #F4F6FB;
+
+    /* Naranja: atención (nunca como texto sobre blanco) */
+    --naranja-500: #FF7A00;
+    --naranja-700: #9A4400;
+    --naranja-100: #FFF1E3;
+
+    /* Rojo: peligro, error, faltante */
+    --rojo-600: #C40000;
+    --rojo-100: #FDECEC;
+
+    /* Verde: éxito, cuadrado, recibida */
+    --verde-700: #1B7F00;
+    --verde-100: #E9F9E1;
+
+    /* Neutros */
+    --tinta: #0F1B3D;
+    --tinta-suave: #5B6784;
+    --borde: #E3E7F0;
+    --superficie: #FFFFFF;
+
+    /* Derivados de los anteriores */
+    --borde-control: color-mix(in srgb, var(--tinta-suave) 70%, white); /* borde de campos, contraste 3:1 */
+    --gris-100: color-mix(in srgb, var(--tinta-suave) 12%, white);      /* fondo de badge neutro */
+    --texto-claro: color-mix(in srgb, white 78%, var(--azul-900));      /* texto secundario sobre el menú */
+
+    /* Tipografía */
+    --fuente: 'Figtree', 'Figtree Respaldo', system-ui, sans-serif;
+    --texto-12: 0.75rem;
+    --texto-14: 0.875rem;
+    --texto-15: 0.9375rem;
+    --texto-18: 1.125rem;
+    --texto-22: 1.375rem;
+    --texto-28: 1.75rem;
+    --texto-36: 2.25rem;
+
+    /* Espacios (escala de 4 px) */
+    --esp-1: 0.25rem;
+    --esp-2: 0.5rem;
+    --esp-3: 0.75rem;
+    --esp-4: 1rem;
+    --esp-6: 1.5rem;
+    --esp-8: 2rem;
+    --esp-12: 3rem;
+
+    /* Forma */
+    --radio-control: 8px;
+    --radio-panel: 14px;
+    --radio-cuerpo: 24px;
+    --alto-control: 2.5rem;
+    --alto-control-peq: 2rem;
+
+    /* Profundidad: dos niveles */
+    --sombra-panel: 0 1px 2px rgb(15 27 61 / 0.05), 0 2px 6px rgb(15 27 61 / 0.04);
+    --sombra-flotante: 0 4px 10px rgb(15 27 61 / 0.08), 0 16px 32px rgb(15 27 61 / 0.12);
+
+    /* Movimiento */
+    --dur-clic: 140ms;
+    --dur-ventana: 220ms;
+    --curva-salida: cubic-bezier(0.23, 1, 0.32, 1);
+
+    /* Estructura */
+    --ancho-menu: 15rem;
+}

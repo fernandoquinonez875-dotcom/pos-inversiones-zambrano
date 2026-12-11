@@ -1,0 +1,247 @@
+/* Pantalla de acceso (login, sesión expirada, demasiados intentos).
+   Dos capas con esquinas redondeadas sobre un fondo un tono más oscuro que el azul de la marca. */
+
+.pagina-invitado {
+    --fondo-invitado: color-mix(in srgb, var(--azul-900) 72%, black);
+    --naranja-claro: color-mix(in srgb, var(--naranja-500) 60%, white);
+    --rojo-claro: color-mix(in srgb, var(--rojo-600) 35%, white);
+    --campo-oscuro: color-mix(in srgb, white 8%, var(--azul-900));
+    /* flow-root evita que el margen de la tarjeta se salga del body y cree desplazamiento */
+    display: flow-root;
+    min-height: 100vh;
+    background: var(--fondo-invitado);
+}
+
+.acceso {
+    display: grid;
+    grid-template-columns: 55fr 45fr;
+    width: min(100% - 3rem, 80rem);
+    min-height: calc(100vh - 3rem);
+    margin: var(--esp-6) auto;
+    overflow: hidden;
+    border-radius: var(--radio-cuerpo);
+    background: var(--superficie);
+}
+
+/* ---------- Capa clara: la marca ---------- */
+
+.acceso-marca {
+    position: relative;
+    min-width: 0;
+}
+
+.acceso-dibujo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.acceso-forma { fill: var(--azul-100); }
+.circulo-azul { fill: var(--azul-600); fill-opacity: 0.06; }
+.circulo-naranja { fill: var(--naranja-500); fill-opacity: 0.1; }
+.circulo-rojo { fill: var(--rojo-600); fill-opacity: 0.06; }
+
+.acceso-negocio {
+    position: absolute;
+    bottom: var(--esp-8);
+    left: var(--esp-8);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+/* ---------- Capa oscura: el formulario ---------- */
+
+.acceso-panel {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    /* Se monta sobre la capa clara con sus propias esquinas redondeadas */
+    margin-left: calc(var(--radio-cuerpo) * -1);
+    padding: var(--esp-12) var(--esp-8);
+    border-radius: var(--radio-cuerpo);
+    background: var(--azul-900);
+    color: white;
+}
+
+.acceso-contenido {
+    width: 100%;
+    max-width: 22rem;
+}
+
+.acceso-contenido h1 {
+    color: white;
+}
+
+.acceso-indicacion {
+    margin-top: var(--esp-2);
+    color: var(--texto-claro);
+}
+
+.acceso-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    margin-top: var(--esp-6);
+    padding: var(--esp-3) var(--esp-4);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.06);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.acceso-aviso .icono {
+    margin-top: 1px;
+    color: white;
+}
+
+.acceso-aviso-atencion .icono {
+    color: var(--naranja-claro);
+}
+
+.acceso-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    margin-top: var(--esp-8);
+}
+
+/* Campos sobre fondo oscuro */
+.campo-oscuro .campo-etiqueta {
+    color: white;
+}
+
+.campo-oscuro input {
+    height: 2.75rem;
+    border-color: rgb(255 255 255 / 0.2);
+    border-radius: 12px;
+    background: var(--campo-oscuro);
+    color: white;
+    caret-color: var(--naranja-claro);
+}
+
+.campo-oscuro input:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.4);
+}
+
+.campo-oscuro input:focus-visible {
+    border-color: var(--naranja-claro);
+    outline: 2px solid var(--naranja-claro);
+    outline-offset: 2px;
+}
+
+.campo-oscuro input[aria-invalid='true'] {
+    border-color: var(--rojo-claro);
+}
+
+/* El autocompletado del navegador no debe pintar el campo de amarillo o celeste */
+.campo-oscuro input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px var(--campo-oscuro) inset;
+    -webkit-text-fill-color: white;
+    caret-color: var(--naranja-claro);
+}
+
+.campo-oscuro input::selection {
+    background: rgb(255 255 255 / 0.25);
+    color: white;
+}
+
+/* Contraseña con botón para mostrarla */
+.campo-clave {
+    position: relative;
+}
+
+.campo-clave input {
+    padding-right: 3rem;
+}
+
+.campo-clave-ver {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio-control);
+    background: transparent;
+    color: var(--texto-claro);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color var(--dur-clic) ease, color var(--dur-clic) ease;
+}
+
+.campo-clave-ver:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: white;
+}
+
+.campo-clave-ver:focus-visible {
+    outline: 2px solid var(--naranja-claro);
+    outline-offset: 0;
+}
+
+/* Error genérico debajo de los campos */
+.acceso-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    color: var(--rojo-claro);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.acceso-error .icono {
+    margin-top: 1px;
+}
+
+/* Botón: el único lugar donde un botón usa el naranja de la marca */
+.boton-acceso {
+    height: 2.75rem;
+    margin-top: var(--esp-2);
+    background: var(--naranja-500);
+    color: var(--tinta);
+}
+
+.boton-acceso:hover {
+    background: color-mix(in srgb, var(--naranja-500) 92%, black);
+}
+
+.boton-acceso:focus-visible {
+    outline-color: var(--naranja-claro);
+}
+
+/* Deshabilitado durante la espera del 429: el naranja con opacidad se ve café sobre el azul */
+.boton-acceso:disabled {
+    opacity: 1;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--texto-claro);
+}
+
+.acceso-espera {
+    min-height: 1.3em;
+    margin-top: calc(var(--esp-2) * -1);
+    color: var(--texto-claro);
+    font-size: var(--texto-14);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.acceso-espera:empty {
+    display: none;
+}
+
+/* A 1024 px la capa de la marca se angosta un poco */
+@media (max-width: 72rem) {
+    .acceso {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .acceso-negocio {
+        left: var(--esp-6);
+    }
+}

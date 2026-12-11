@@ -1,9 +1,29 @@
-@import 'tailwindcss';
+/* Hoja principal: Vite la compila y la sirve. */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
+/* Componentes (resources/views/components) */
+@import './components/control.css';
+@import './components/boton.css';
+@import './components/campo.css';
+@import './components/badge.css';
+@import './components/panel.css';
+@import './components/tabla.css';
+@import './components/listado.css';
+@import './components/lineas.css';
+@import './components/detalle.css';
+@import './components/paginacion.css';
+@import './components/skeleton.css';
+@import './components/estados.css';
+@import './components/toast.css';
+@import './components/modal.css';
+@import './components/tooltip.css';
+
+/* Pantallas con diseño propio */
+@import './paginas/acceso.css';
+@import './paginas/venta.css';
+
+/* Clases anteriores de las vistas. Se mantienen mientras se rediseñan los módulos. */
+@import './legado.css';

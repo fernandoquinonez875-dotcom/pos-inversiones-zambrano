@@ -1,0 +1,240 @@
+/* Botón: cuatro variantes y seis estados (reposo, hover, active, foco, deshabilitado, cargando).
+   Los botones que envían al servidor pasan a "cargando" y pueden mostrar un check de éxito. */
+
+.boton {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-2);
+    height: var(--alto-control);
+    padding: 0 var(--esp-4);
+    border: 1px solid transparent;
+    border-radius: var(--radio-control);
+    background: var(--azul-600);
+    color: white;
+    font-size: var(--texto-15);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color var(--dur-clic) ease,
+        border-color var(--dur-clic) ease,
+        color var(--dur-clic) ease,
+        transform var(--dur-clic) var(--curva-salida);
+}
+
+.boton:hover {
+    background: var(--azul-700);
+}
+
+.boton:active {
+    transform: scale(0.97);
+}
+
+/* Variantes */
+.boton-secundario {
+    border-color: color-mix(in srgb, var(--tinta-suave) 35%, white);
+    background: var(--superficie);
+    color: var(--tinta);
+}
+
+.boton-secundario:hover {
+    border-color: var(--borde-control);
+    background: var(--azul-050);
+}
+
+.boton-fantasma {
+    background: transparent;
+    color: var(--azul-600);
+}
+
+.boton-fantasma:hover {
+    background: var(--azul-100);
+}
+
+.boton-peligro {
+    background: var(--rojo-600);
+}
+
+.boton-peligro:hover {
+    background: color-mix(in srgb, var(--rojo-600) 85%, black);
+}
+
+.boton-peligro:focus-visible {
+    outline-color: var(--rojo-600);
+}
+
+.boton-peq {
+    height: var(--alto-control-peq);
+    padding: 0 var(--esp-3);
+    font-size: var(--texto-14);
+}
+
+.boton-ancho {
+    width: 100%;
+}
+
+/* Deshabilitado: sin hover ni presión */
+.boton:disabled,
+.boton[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Cargando y éxito: el texto se oculta pero conserva el ancho; el indicador va encima */
+.boton-texto {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    transition: opacity var(--dur-clic) ease;
+}
+
+.boton-indicador {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.boton-indicador > * {
+    grid-area: 1 / 1;
+}
+
+.boton-loader {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.boton-check {
+    opacity: 0;
+    transform: scale(0.9);
+    transition:
+        opacity var(--dur-clic) var(--curva-salida),
+        transform var(--dur-clic) var(--curva-salida);
+}
+
+.boton[data-estado='cargando'],
+.boton[data-estado='exito'] {
+    cursor: default;
+    pointer-events: none;
+}
+
+.boton[data-estado='cargando'] .boton-texto,
+.boton[data-estado='exito'] .boton-texto {
+    opacity: 0;
+}
+
+.boton[data-estado='cargando'] .boton-indicador,
+.boton[data-estado='exito'] .boton-indicador {
+    opacity: 1;
+}
+
+.boton[data-estado='cargando'] .boton-loader {
+    opacity: 1;
+    animation: boton-girar 700ms linear infinite;
+}
+
+.boton[data-estado='exito'] .boton-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+@keyframes boton-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Brillo que cruza: solo en "Iniciar sesión" y "Emitir factura" */
+.boton-brillo {
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.boton-brillo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    transform: translateX(-100%);
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .boton-brillo:hover::after {
+        transform: translateX(100%);
+        transition: transform 650ms var(--curva-salida);
+    }
+}
+
+/* Botón de solo icono (acciones de tabla) */
+.boton-icono {
+    display: inline-grid;
+    place-items: center;
+    width: var(--alto-control-peq);
+    height: var(--alto-control-peq);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio-control);
+    background: transparent;
+    color: var(--tinta-suave);
+    cursor: pointer;
+    transition:
+        background-color var(--dur-clic) ease,
+        color var(--dur-clic) ease,
+        transform var(--dur-clic) var(--curva-salida);
+}
+
+.boton-icono:hover {
+    background: var(--azul-100);
+    color: var(--azul-600);
+}
+
+.boton-icono:active {
+    transform: scale(0.94);
+}
+
+.boton-icono-peligro:hover {
+    background: var(--rojo-100);
+    color: var(--rojo-600);
+}
+
+.boton-icono-peligro:focus-visible {
+    outline-color: var(--rojo-600);
+}
+
+.boton-icono:disabled,
+.boton-icono[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boton:active,
+    .boton-icono:active {
+        transform: none;
+    }
+
+    .boton[data-estado='cargando'] .boton-loader {
+        animation: none;
+        border-right-color: currentColor;
+        opacity: 0.6;
+    }
+
+    .boton-brillo::after {
+        display: none;
+    }
+}

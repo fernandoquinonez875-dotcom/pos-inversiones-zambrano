@@ -1,0 +1,190 @@
+/* Campo de formulario: etiqueta visible arriba, control, ayuda y error debajo. */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.campo-etiqueta {
+    margin: 0;
+    color: var(--tinta);
+    font-size: var(--texto-14);
+    font-weight: 600;
+}
+
+.campo-obligatorio {
+    margin-left: 2px;
+    color: var(--rojo-600);
+}
+
+.campo-ayuda {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+.campo-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--rojo-600);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.campo-error .icono {
+    margin-top: 1px;
+}
+
+/* El control dentro del campo (los estilos base de input/select están en legado.css
+   mientras existan vistas sin migrar; aquí solo lo propio del componente) */
+.campo :is(input:not([type='checkbox']), select, textarea) {
+    width: 100%;
+}
+
+.campo[data-error] :is(input, select, textarea) {
+    border-color: var(--rojo-600);
+}
+
+.campo[data-error] :is(input, select, textarea):focus-visible {
+    outline-color: var(--rojo-600);
+}
+
+/* Casilla: la etiqueta va a la derecha del cuadro */
+.campo-casilla {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: var(--alto-control);
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Grupo de campos relacionados: título a la izquierda y campos a la derecha */
+.grupo-campos {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: var(--esp-4) var(--esp-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Entre grupos, una línea fina y aire */
+.grupo-campos + .grupo-campos {
+    margin-top: var(--esp-6);
+    padding-top: var(--esp-6);
+    border-top: 1px solid var(--borde);
+}
+
+/* Con float la leyenda se comporta como un elemento normal y entra en la rejilla */
+.grupo-campos-titulo {
+    float: left;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    padding: 0;
+    font-size: var(--texto-18);
+    font-weight: 600;
+}
+
+.grupo-campos-descripcion {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-weight: 400;
+}
+
+.grupo-campos-rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-4);
+    max-width: 44rem;
+}
+
+/* Campo que ocupa toda la fila (por ejemplo, un nombre largo) */
+.grupo-campos-rejilla > .campo-completo {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 72rem) {
+    .grupo-campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Caja con un prefijo fijo, como "L." en los precios */
+.control-prefijo {
+    position: relative;
+}
+
+.control-prefijo > .prefijo {
+    position: absolute;
+    top: 50%;
+    left: var(--esp-3);
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.control-prefijo > input {
+    width: 100%;
+    padding-left: 2.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Caja con la unidad al final, como "libras" en una cantidad */
+.control-sufijo {
+    position: relative;
+}
+
+.control-sufijo > input {
+    width: 100%;
+    padding-right: 5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Las flechas de número taparían la cifra en cajas angostas o quedarían debajo de la unidad */
+:is(.control-sufijo, .control-prefijo) > input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+:is(.control-sufijo, .control-prefijo) > input[type='number'] {
+    appearance: textfield;
+}
+
+.control-sufijo > .sufijo {
+    position: absolute;
+    top: 50%;
+    right: var(--esp-3);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+/* Acción pequeña debajo de un campo (por ejemplo "Nueva categoría") */
+.campo-accion {
+    align-self: flex-start;
+}
+
+/* Barra final del formulario: Cancelar y Guardar a la derecha */
+.formulario-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--esp-2);
+    margin-top: var(--esp-6);
+    padding-top: var(--esp-6);
+    border-top: 1px solid var(--borde);
+}
+
+.nota-obligatorios {
+    margin-bottom: var(--esp-6);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}

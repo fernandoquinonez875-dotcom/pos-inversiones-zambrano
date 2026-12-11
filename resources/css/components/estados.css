@@ -1,0 +1,44 @@
+/* Estado vacío y estado de error de un listado: mensaje claro y una acción. */
+
+.estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--esp-2);
+    padding: var(--esp-12) var(--esp-6);
+    text-align: center;
+}
+
+.estado-icono {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--esp-2);
+    border-radius: 50%;
+    background: var(--azul-100);
+    color: var(--azul-600);
+}
+
+.estado-error .estado-icono {
+    background: var(--rojo-100);
+    color: var(--rojo-600);
+}
+
+.estado-titulo {
+    font-size: var(--texto-18);
+    font-weight: 600;
+}
+
+.estado-mensaje {
+    max-width: 28rem;
+    color: var(--tinta-suave);
+}
+
+.estado-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--esp-2);
+    margin-top: var(--esp-3);
+}

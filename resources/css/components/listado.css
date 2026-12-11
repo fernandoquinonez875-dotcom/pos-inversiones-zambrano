@@ -1,0 +1,110 @@
+/* Listado de un módulo: barra de filtros arriba del panel y resultado (tabla o estado) abajo. */
+
+/* Los campos se alinean por arriba: si uno muestra un error debajo, los demás no se mueven.
+   Lo que no lleva etiqueta (casilla y botones) baja lo mismo que mide una etiqueta. */
+.filtros-barra {
+    --alto-etiqueta: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    padding: var(--esp-4) var(--esp-6);
+    border-bottom: 1px solid var(--borde);
+}
+
+.filtros-barra .campo-etiqueta {
+    line-height: var(--alto-etiqueta);
+}
+
+.filtros-barra > .campo:has(.campo-casilla),
+.filtros-acciones {
+    margin-top: calc(var(--alto-etiqueta) + 6px);
+}
+
+/* La búsqueda crece; los filtros tienen un ancho cómodo para su texto.
+   A 1280 px todo cabe en una fila; a 1024 px lo último baja a una segunda. */
+.filtros-barra > .campo {
+    flex: 0 1 9rem;
+}
+
+.filtros-barra > .filtros-busqueda {
+    flex: 1 1 12rem;
+}
+
+/* Una fecha completa con su icono de calendario */
+.filtros-barra > .filtros-fecha {
+    flex: 0 1 9.25rem;
+}
+
+.filtros-barra > .filtros-por-pagina {
+    flex: 0 0 6rem;
+}
+
+.filtros-barra > .campo:has(.campo-casilla) {
+    flex: 0 0 auto;
+}
+
+.filtros-acciones {
+    display: flex;
+    gap: var(--esp-2);
+    margin-left: auto;
+}
+
+/* Caja de texto con icono a la izquierda (búsqueda) */
+.control-icono {
+    position: relative;
+}
+
+.control-icono > .icono {
+    position: absolute;
+    top: 50%;
+    left: var(--esp-3);
+    color: var(--tinta-suave);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.control-icono > input {
+    width: 100%;
+    padding-left: 2.5rem;
+}
+
+/* La x de borrar de la búsqueda no combina con el resto de controles */
+.control-icono > input::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* Resultado: mientras carga conserva la altura anterior para que nada salte */
+.listado-resultado {
+    min-width: 0;
+}
+
+/* ---------- Celdas propias de los listados ---------- */
+
+/* Nombre que lleva al detalle */
+.tabla .enlace-fila {
+    color: var(--tinta);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabla .enlace-fila:hover {
+    color: var(--azul-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tabla .recortar-corto {
+    max-width: 10rem;
+}
+
+.tabla .recortar-codigo {
+    max-width: 8rem;
+}
+
+/* Existencia con su aviso: el badge va antes de la cifra */
+.tabla .existencia {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+}

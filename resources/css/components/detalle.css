@@ -1,0 +1,162 @@
+/* Pantalla de detalle: datos en un panel, cifras clave en un panel lateral teñido y, abajo, tablas relacionadas. */
+
+/* Título con su estado al lado; un nombre largo baja de línea sin empujar los botones */
+.titulo-con-estado {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2) var(--esp-3);
+    min-width: 0;
+}
+
+.titulo-con-estado h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.detalle-rejilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: var(--esp-6);
+    margin-bottom: var(--esp-6);
+}
+
+/* Lista de datos: etiqueta pequeña arriba y valor abajo, en dos columnas */
+.datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-6) var(--esp-8);
+    margin: 0;
+}
+
+.datos > div {
+    min-width: 0;
+}
+
+.datos dt {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+.datos dd {
+    margin: var(--esp-1) 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Dato que ocupa las dos columnas (proveedor, observaciones) */
+.datos > .datos-completo {
+    grid-column: 1 / -1;
+}
+
+/* Texto escrito por la persona: se respetan sus saltos de línea */
+.datos .datos-texto {
+    font-weight: 400;
+    white-space: pre-line;
+}
+
+.datos .secundario {
+    color: var(--tinta-suave);
+    font-weight: 400;
+}
+
+/* Panel lateral con las cifras que más se consultan */
+.resumen-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-6);
+    min-width: 0;
+    padding: var(--esp-6);
+    border: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+    border-radius: var(--radio-panel);
+    background: color-mix(in srgb, var(--azul-600) 6%, white);
+}
+
+.cifra + .cifra {
+    padding-top: var(--esp-6);
+    border-top: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+}
+
+.cifra-etiqueta {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.cifra-valor {
+    margin-top: var(--esp-1);
+    font-size: var(--texto-36);
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+/* Una cifra muy larga (millones) se achica en vez de partirse en dos líneas */
+.cifra-valor.cifra-larga {
+    font-size: var(--texto-22);
+}
+
+.cifra-unidad {
+    color: var(--tinta-suave);
+    font-size: var(--texto-18);
+    font-weight: 500;
+}
+
+/* Explicación corta en el panel lateral (qué pasa con la existencia, siguiente paso) */
+.cifra-texto {
+    margin-top: var(--esp-1);
+    font-weight: 500;
+}
+
+.cifra-nota {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+    margin-top: var(--esp-2);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+/* ---------- Tablas del detalle ---------- */
+
+/* Nombre del producto con un aviso al lado (por ejemplo "En papelera") */
+.producto-celda {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-width: 0;
+}
+
+.producto-celda > .recortar {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.producto-celda > .badge {
+    flex-shrink: 0;
+}
+
+/* Cantidad recibida: si llegó menos, el faltante va antes de la cifra */
+.tabla .recibida {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--esp-3);
+}
+
+.texto-atencion {
+    color: var(--naranja-700);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+@media (max-width: 72rem) {
+    .detalle-rejilla {
+        grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+    }
+
+    .cifra-valor {
+        font-size: var(--texto-28);
+    }
+}

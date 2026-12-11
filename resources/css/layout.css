@@ -1,0 +1,258 @@
+/* Estructura de pantalla: menú lateral oscuro + cuerpo claro que se monta sobre él. */
+
+.app {
+    display: grid;
+    grid-template-columns: var(--ancho-menu) minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--azul-900);
+}
+
+/* ---------- Menú lateral ---------- */
+
+.menu-lateral {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    color: var(--texto-claro);
+}
+
+.menu-marca {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-6) var(--esp-6) 0;
+    color: white;
+    text-decoration: none;
+}
+
+/* El logo tiene letras azules: va sobre una pieza blanca */
+.menu-logo {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    background: white;
+}
+
+.menu-logo img {
+    width: 2.75rem;
+    height: auto;
+}
+
+.menu-nombre {
+    font-size: var(--texto-15);
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+/* Espacio para que la curva del primer ítem no choque con la esquina del cuerpo */
+.menu {
+    margin-top: var(--esp-8);
+}
+
+.menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    width: calc(100% - var(--esp-6));
+    height: 2.75rem;
+    margin-left: var(--esp-3);
+    padding: 0 var(--esp-3);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto-claro);
+    font-size: var(--texto-15);
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-clic) ease-out, color var(--dur-clic) ease-out;
+}
+
+/* El contador de pendientes va al final de la opción */
+.menu-item .contador {
+    margin-left: auto;
+}
+
+.menu-item:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: white;
+}
+
+.menu-item:focus-visible {
+    outline-color: white;
+    outline-offset: -2px;
+}
+
+/* Ítem activo: toma el color del cuerpo y se une a él como una pestaña */
+.menu-item[aria-current='page'] {
+    width: calc(100% - var(--esp-3));
+    border-radius: 16px 0 0 16px;
+    background: var(--azul-050);
+    color: var(--azul-600);
+    font-weight: 600;
+}
+
+.menu-item[aria-current='page']:focus-visible {
+    outline-color: var(--azul-600);
+}
+
+/* Curvas invertidas arriba y abajo, hechas con un degradado radial */
+.menu-item[aria-current='page']::before,
+.menu-item[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+}
+
+.menu-item[aria-current='page']::before {
+    bottom: 100%;
+    background: radial-gradient(circle at 0 0, transparent 15.5px, var(--azul-050) 16px);
+}
+
+.menu-item[aria-current='page']::after {
+    top: 100%;
+    background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--azul-050) 16px);
+}
+
+.menu-pie {
+    margin-top: auto;
+    padding: var(--esp-4) 0 var(--esp-6);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.menu-usuario {
+    display: grid;
+    padding: 0 var(--esp-6) var(--esp-3);
+    line-height: 1.3;
+}
+
+.menu-usuario strong {
+    overflow: hidden;
+    color: white;
+    font-size: var(--texto-14);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menu-usuario span {
+    overflow: hidden;
+    font-size: var(--texto-12);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menu-pie form {
+    margin: 0;
+}
+
+/* ---------- Cuerpo ---------- */
+
+.cuerpo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    border-top-left-radius: var(--radio-cuerpo);
+    background: var(--azul-050);
+}
+
+.barra-superior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    min-height: 4rem;
+    padding: var(--esp-3) var(--esp-8);
+}
+
+.ruta ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+.ruta li {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-1);
+}
+
+.ruta a {
+    color: var(--tinta-suave);
+    text-decoration: none;
+}
+
+.ruta a:hover {
+    color: var(--azul-600);
+    text-decoration: underline;
+}
+
+.ruta [aria-current='page'] {
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+.barra-usuario {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-width: 0;
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.barra-usuario span {
+    overflow: hidden;
+    max-width: 16rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.barra-usuario .icono {
+    color: var(--azul-600);
+}
+
+.contenido {
+    flex: 1;
+    width: 100%;
+    max-width: 100rem;
+    padding: var(--esp-2) var(--esp-8) var(--esp-12);
+}
+
+/* A 1024 px se reduce el margen lateral */
+@media (max-width: 72rem) {
+    .barra-superior {
+        padding-inline: var(--esp-6);
+    }
+
+    .contenido {
+        padding-inline: var(--esp-6);
+    }
+}

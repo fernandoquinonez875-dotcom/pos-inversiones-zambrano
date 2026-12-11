@@ -1,0 +1,69 @@
+/* Toast: avisos en la esquina superior derecha, máximo tres a la vez. */
+
+.toasts {
+    position: fixed;
+    top: var(--esp-4);
+    right: var(--esp-4);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.toast {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-2) var(--esp-3) var(--esp-4);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-flotante);
+    color: var(--tinta);
+    font-weight: 500;
+    pointer-events: auto;
+    transition:
+        opacity var(--dur-ventana) var(--curva-salida),
+        transform var(--dur-ventana) var(--curva-salida);
+}
+
+.toast-mensaje {
+    padding-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.toast-icono {
+    margin-top: 6px;
+}
+
+.toast-exito .toast-icono { color: var(--verde-700); }
+.toast-info .toast-icono { color: var(--azul-600); }
+.toast-aviso .toast-icono { color: var(--naranja-700); }
+
+.toast-error {
+    border-color: color-mix(in srgb, var(--rojo-600) 30%, white);
+}
+
+.toast-error .toast-icono { color: var(--rojo-600); }
+
+/* Entrada y salida por el mismo lado (borde derecho de la pantalla) */
+.toast[data-entrando],
+.toast[data-saliendo] {
+    opacity: 0;
+    transform: translateX(1.5rem);
+}
+
+.toast[data-saliendo] {
+    transition-duration: 160ms;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast[data-entrando],
+    .toast[data-saliendo] {
+        transform: none;
+    }
+}

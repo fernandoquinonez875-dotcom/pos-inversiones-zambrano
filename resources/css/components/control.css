@@ -1,0 +1,73 @@
+/* Controles de formulario: cajas de texto, listas, áreas de texto y casillas. */
+
+input[type='text'],
+input[type='password'],
+input[type='email'],
+input[type='number'],
+input[type='date'],
+input[type='search'],
+select,
+textarea {
+    height: var(--alto-control);
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    background: var(--superficie);
+    color: var(--tinta);
+    font-size: var(--texto-15);
+    transition: border-color var(--dur-clic) ease;
+}
+
+textarea {
+    height: auto;
+    min-height: 5.5rem;
+    padding: var(--esp-2) var(--esp-3);
+    resize: vertical;
+}
+
+::placeholder {
+    color: color-mix(in srgb, var(--tinta-suave) 85%, white);
+    opacity: 1;
+}
+
+select {
+    padding-right: 2.25rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6784' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    cursor: pointer;
+}
+
+:is(input, select, textarea):hover:not(:disabled) {
+    border-color: var(--tinta-suave);
+}
+
+:is(input, select, textarea):focus-visible {
+    border-color: var(--azul-600);
+    outline-offset: 1px;
+}
+
+/* Dato que se muestra en el formulario pero no se edita (por ejemplo la existencia al editar) */
+input[readonly] {
+    background: var(--azul-050);
+    color: var(--tinta-suave);
+}
+
+input[readonly]:hover {
+    border-color: var(--borde-control);
+}
+
+:is(input, select, textarea):disabled {
+    background: var(--azul-050);
+    color: var(--tinta-suave);
+    cursor: not-allowed;
+}
+
+input[type='checkbox'] {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--azul-600);
+    cursor: pointer;
+}

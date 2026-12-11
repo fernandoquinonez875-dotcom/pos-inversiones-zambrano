@@ -1,0 +1,70 @@
+/* Panel: superficie blanca donde va el contenido. Una tabla va directa en su panel. */
+
+.panel {
+    min-width: 0;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-panel);
+}
+
+.panel + .panel {
+    margin-top: var(--esp-6);
+}
+
+.panel-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3) var(--esp-4);
+    padding: var(--esp-6) var(--esp-6) 0;
+}
+
+.panel-cuerpo {
+    padding: var(--esp-6);
+}
+
+/* Panel sin relleno: el contenido (por ejemplo, una tabla) llega a los bordes */
+.panel-sin-relleno > .panel-cuerpo {
+    padding: 0;
+}
+
+/* Con título, la tabla no queda pegada a él */
+.panel-sin-relleno > .panel-cabecera {
+    padding-bottom: var(--esp-4);
+}
+
+/* La tabla o el estado de adentro no se salen de las esquinas redondeadas */
+.panel-sin-relleno {
+    overflow: clip;
+}
+
+/* Encabezado de página: título y acciones */
+.encabezado-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3) var(--esp-4);
+    margin-bottom: var(--esp-6);
+}
+
+.encabezado-pagina form {
+    margin: 0;
+}
+
+/* Aclaración corta bajo el título (por ejemplo, qué pasa al restaurar) */
+.encabezado-nota {
+    margin: var(--esp-1) 0 0;
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+/* Grupo de botones (encabezado de página y cabecera de panel) */
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+}

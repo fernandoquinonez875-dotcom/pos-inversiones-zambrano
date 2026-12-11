@@ -1,0 +1,48 @@
+/* Skeleton: cajas grises con brillo lento, con las mismas medidas que el contenido final. */
+
+.skeleton {
+    position: relative;
+    display: block;
+    max-width: 100%;
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tinta-suave) 12%, white);
+}
+
+.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    transform: translateX(-100%);
+    animation: skeleton-brillo 1.4s linear infinite;
+}
+
+@keyframes skeleton-brillo {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+/* Anchos variados para que no parezca una rejilla mecánica */
+.skeleton-corto { width: 3.5rem; }
+.skeleton-medio { width: 6rem; }
+.skeleton-largo { width: 11rem; }
+.skeleton-badge { width: 4.5rem; height: 1.5rem; border-radius: 999px; }
+.skeleton-acciones { width: 6.5rem; height: 2rem; margin-left: auto; border-radius: var(--radio-control); }
+
+.num > .skeleton {
+    margin-left: auto;
+}
+
+/* Mientras carga, las filas no reaccionan al hover */
+.tabla-cargando tbody tr:hover td {
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+        display: none;
+    }
+}

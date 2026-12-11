@@ -1,0 +1,59 @@
+/* Paginación: anterior, números de página y siguiente. Conserva búsqueda y filtros (los enlaces ya los traen). */
+
+.paginacion ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.paginacion a,
+.paginacion span[aria-current],
+.paginacion .paginacion-deshabilitado,
+.paginacion .paginacion-separador {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--alto-control-peq);
+    height: var(--alto-control-peq);
+    padding: 0 var(--esp-2);
+    border-radius: var(--radio-control);
+    color: var(--tinta);
+    font-size: var(--texto-14);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.paginacion a {
+    transition:
+        background-color var(--dur-clic) ease,
+        transform var(--dur-clic) var(--curva-salida);
+}
+
+.paginacion a:hover {
+    background: var(--azul-100);
+    color: var(--azul-600);
+}
+
+.paginacion a:active {
+    transform: scale(0.94);
+}
+
+.paginacion span[aria-current] {
+    background: var(--azul-600);
+    color: white;
+    font-weight: 600;
+}
+
+.paginacion .paginacion-deshabilitado {
+    color: var(--tinta-suave);
+    opacity: 0.45;
+}
+
+.paginacion .paginacion-separador {
+    min-width: auto;
+    color: var(--tinta-suave);
+}

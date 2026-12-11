@@ -1,0 +1,141 @@
+/* Líneas de detalle editables (componente x-lineas): productos de una compra o requisición.
+   La tabla llega a los bordes del panel, como la de un listado; sin tarjeta dentro de la tarjeta. */
+
+.lineas {
+    margin-top: var(--esp-6);
+    padding-top: var(--esp-6);
+    border-top: 1px solid var(--borde);
+}
+
+.lineas-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    margin-bottom: var(--esp-4);
+}
+
+.lineas-cabecera h2 {
+    font-size: var(--texto-18);
+}
+
+.lineas-cabecera p {
+    max-width: 65ch;
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
+
+/* Error de la lista completa (por ejemplo, sin productos) */
+.lineas-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    margin-bottom: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+    border-radius: var(--radio-control);
+    background: var(--rojo-100);
+    color: var(--rojo-600);
+    font-size: var(--texto-14);
+    font-weight: 500;
+}
+
+.lineas-error .icono {
+    flex-shrink: 0;
+}
+
+.lineas-contenedor {
+    margin-inline: calc(var(--esp-6) * -1);
+    overflow-x: auto;
+}
+
+/* ---------- Tabla con campos ---------- */
+
+.tabla-editable th,
+.tabla-editable td {
+    height: auto;
+}
+
+.tabla-editable thead th {
+    height: 2.75rem;
+}
+
+.tabla-editable td {
+    padding-top: var(--esp-2);
+    padding-bottom: var(--esp-2);
+    vertical-align: top;
+    white-space: normal;
+}
+
+/* Las filas se editan: el resaltado al pasar el mouse solo distrae */
+.tabla-editable tbody tr:hover td {
+    background: transparent;
+}
+
+/* La columna del producto se queda con el espacio libre; estas dos tienen el ancho
+   justo para una cifra larga (1234567.50) y, en la cantidad, la unidad al final */
+.tabla-editable .col-cantidad {
+    width: 12.5rem;
+    min-width: 12.5rem;
+}
+
+.tabla-editable .col-precio {
+    width: 10rem;
+    min-width: 10rem;
+}
+
+/* Texto y cifras quedan a la altura del texto de los campos */
+.tabla-editable .celda-texto {
+    line-height: var(--alto-control);
+    white-space: nowrap;
+}
+
+.tabla-editable .col-subtotal {
+    line-height: var(--alto-control);
+    white-space: nowrap;
+}
+
+.tabla-editable .col-quitar {
+    width: 1%;
+    padding-top: calc(var(--esp-2) + (var(--alto-control) - var(--alto-control-peq)) / 2);
+}
+
+/* Total de referencia */
+.tabla-editable tfoot th,
+.tabla-editable tfoot td {
+    height: 3.5rem;
+    border-top: 1px solid var(--borde);
+    border-bottom: 0;
+    background: var(--azul-050);
+    color: var(--tinta);
+    font-size: var(--texto-15);
+    vertical-align: middle;
+}
+
+.tabla-editable tfoot th {
+    font-weight: 600;
+}
+
+.tabla-editable .lineas-total {
+    font-size: var(--texto-22);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lineas-total-nota {
+    display: block;
+    color: var(--tinta-suave);
+    font-size: var(--texto-12);
+    font-weight: 400;
+}
+
+.lineas-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+}
+
+.lineas-limite {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+}
