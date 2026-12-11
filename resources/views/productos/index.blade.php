@@ -3,25 +3,16 @@
 @section('titulo', 'Productos')
 
 @section('contenido')
-    <div class="encabezado">
+    <div class="encabezado-pagina">
         <h1>Productos</h1>
         <div class="acciones">
-            <a href="{{ route('productos.papelera') }}" class="boton boton-sec">Papelera</a>
-            <a href="{{ route('productos.create') }}" class="boton">Nuevo producto</a>
+            <x-boton variante="fantasma" icono="agregar" data-abrir-modal="modal-categoria">Nueva categoría</x-boton>
+            <x-boton :href="route('productos.papelera')" variante="secundario" icono="papelera">Papelera</x-boton>
+            <x-boton :href="route('productos.create')" icono="agregar">Nuevo producto</x-boton>
         </div>
     </div>
 
-    <div class="tarjeta">
-        @include('productos._filtros', ['accion' => route('productos.index')])
-
-        <div id="listado">
-            @include('productos._tabla', ['papelera' => false])
-        </div>
-    </div>
+    @include('productos._listado', ['accion' => route('productos.index'), 'papelera' => false])
 
     @include('productos._categoria_nueva')
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('js/listado.js') }}"></script>
-@endpush

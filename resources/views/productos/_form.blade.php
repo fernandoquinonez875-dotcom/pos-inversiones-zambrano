@@ -1,81 +1,85 @@
-{{-- Campos compartidos de crear y editar. Recibe: $categorias y, al editar, $producto --}}
+{{-- Campos compartidos de crear y editar. Recibe: $categorias y, al editar, $producto.
+     El formulario que los envuelve lleva id="form-producto" (lo usa la categoría nueva para no perder lo escrito). --}}
 @php($editando = isset($producto))
 
-<div class="rejilla-form">
-    <div>
-        <label for="codigo">Código</label>
-        <input type="text" id="codigo" name="codigo" maxlength="30" value="{{ old('codigo', $producto->codigo ?? '') }}" required>
-        @error('codigo') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
+<p class="nota-obligatorios">Los campos marcados con <span class="campo-obligatorio" aria-hidden="true">*</span> son obligatorios.</p>
 
-    <div>
-        <label for="nombre">Nombre</label>
-        <input type="text" id="nombre" name="nombre" maxlength="150" value="{{ old('nombre', $producto->nombre ?? '') }}" required>
-        @error('nombre') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
+<x-grupo-campos titulo="Datos del producto" descripcion="El código y el nombre sirven para encontrarlo en la caja.">
+    <x-campo etiqueta="Nombre" nombre="nombre" :obligatorio="true" class="campo-completo">
+        <input type="text" id="nombre" name="nombre" maxlength="150" required
+               value="{{ old('nombre', $producto->nombre ?? '') }}">
+    </x-campo>
 
-    <div>
-        <label for="categoria_id">Categoría</label>
+    <x-campo etiqueta="Código" nombre="codigo" :obligatorio="true" ayuda="Único. No se puede repetir, aunque el otro producto esté en la papelera.">
+        <input type="text" id="codigo" name="codigo" maxlength="30" required autocomplete="off" spellcheck="false"
+               value="{{ old('codigo', $producto->codigo ?? '') }}">
+    </x-campo>
+
+    <x-campo etiqueta="Categoría" nombre="categoria_id" :obligatorio="true">
         <select id="categoria_id" name="categoria_id" required>
-            <option value="">Seleccione...</option>
+            <option value="">Elige una categoría</option>
             @foreach ($categorias as $categoria)
                 <option value="{{ $categoria->id }}" @selected(old('categoria_id', $producto->categoria_id ?? '') == $categoria->id)>{{ $categoria->nombre }}</option>
             @endforeach
         </select>
-        @error('categoria_id') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
+        <x-slot:accion>
+            <x-boton variante="fantasma" icono="agregar" peq data-abrir-modal="modal-categoria">Nueva categoría</x-boton>
+        </x-slot:accion>
+    </x-campo>
 
-    <div>
-        <label for="unidad_medida">Unidad de medida</label>
+    <x-campo etiqueta="Unidad de medida" nombre="unidad_medida" :obligatorio="true">
         <select id="unidad_medida" name="unidad_medida" required>
             @foreach (['unidad' => 'Unidad', 'libra' => 'Libra', 'caja' => 'Caja'] as $valor => $texto)
                 <option value="{{ $valor }}" @selected(old('unidad_medida', $producto->unidad_medida ?? 'unidad') === $valor)>{{ $texto }}</option>
             @endforeach
         </select>
-        @error('unidad_medida') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
+    </x-campo>
 
-    <div>
-        <label for="precio_costo">Precio de costo (L)</label>
-        <input type="number" id="precio_costo" name="precio_costo" step="0.01" min="0" value="{{ old('precio_costo', $producto->precio_costo ?? '') }}" required>
-        @error('precio_costo') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
-
-    <div>
-        <label for="precio_venta">Precio de venta (L)</label>
-        <input type="number" id="precio_venta" name="precio_venta" step="0.01" min="0" value="{{ old('precio_venta', $producto->precio_venta ?? '') }}" required>
-        @error('precio_venta') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
-
-    <div>
-        <label for="existencia_actual">Existencia actual</label>
-        @if ($editando)
-            <input type="text" id="existencia_actual" value="{{ $producto->existencia_texto }}" disabled>
-            <div class="nota">Solo cambia con compras, requisiciones y ventas.</div>
-        @else
-            <input type="number" id="existencia_actual" name="existencia_actual" step="0.01" min="0" value="{{ old('existencia_actual', 0) }}">
-            <div class="nota">Existencia con la que empieza el producto.</div>
-            @error('existencia_actual') <div class="error-campo">{{ $message }}</div> @enderror
-        @endif
-    </div>
-
-    <div>
-        <label for="existencia_minima">Existencia mínima</label>
-        <input type="number" id="existencia_minima" name="existencia_minima" step="0.01" min="0" value="{{ old('existencia_minima', $producto->existencia_minima ?? 0) }}" required>
-        @error('existencia_minima') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
-
-    <div>
-        <label for="estado">Estado</label>
+    <x-campo etiqueta="Estado" nombre="estado" :obligatorio="true" ayuda="Un producto inactivo no aparece al hacer una factura.">
         <select id="estado" name="estado" required>
             <option value="activo" @selected(old('estado', $producto->estado ?? 'activo') === 'activo')>Activo</option>
             <option value="inactivo" @selected(old('estado', $producto->estado ?? 'activo') === 'inactivo')>Inactivo</option>
         </select>
-        @error('estado') <div class="error-campo">{{ $message }}</div> @enderror
-    </div>
-</div>
+    </x-campo>
+</x-grupo-campos>
 
-<div class="acciones" style="margin-top: 20px;">
-    <button type="submit" class="boton">Guardar</button>
-    <a href="{{ route('productos.index') }}" class="boton boton-sec">Cancelar</a>
+<x-grupo-campos titulo="Precios" descripcion="Cada cambio del precio de venta queda guardado en el historial del producto.">
+    <x-campo etiqueta="Precio de costo" nombre="precio_costo" :obligatorio="true">
+        <div class="control-prefijo">
+            <span class="prefijo" aria-hidden="true">L.</span>
+            <input type="number" id="precio_costo" name="precio_costo" step="0.01" min="0" inputmode="decimal" required
+                   value="{{ old('precio_costo', $producto->precio_costo ?? '') }}">
+        </div>
+    </x-campo>
+
+    <x-campo etiqueta="Precio de venta" nombre="precio_venta" :obligatorio="true">
+        <div class="control-prefijo">
+            <span class="prefijo" aria-hidden="true">L.</span>
+            <input type="number" id="precio_venta" name="precio_venta" step="0.01" min="0" inputmode="decimal" required
+                   value="{{ old('precio_venta', $producto->precio_venta ?? '') }}">
+        </div>
+    </x-campo>
+</x-grupo-campos>
+
+<x-grupo-campos titulo="Existencias" descripcion="Cuando la existencia llega a la mínima, el producto se marca con existencia baja.">
+    @if ($editando)
+        <x-campo etiqueta="Existencia actual" nombre="existencia_actual" ayuda="Solo cambia con compras, requisiciones y ventas.">
+            <input type="text" id="existencia_actual" value="{{ $producto->existencia_texto }}" readonly>
+        </x-campo>
+    @else
+        <x-campo etiqueta="Existencia inicial" nombre="existencia_actual" ayuda="Cantidad con la que empieza el producto. Puede ser 0.">
+            <input type="number" id="existencia_actual" name="existencia_actual" step="0.01" min="0" inputmode="decimal"
+                   value="{{ old('existencia_actual', 0) }}">
+        </x-campo>
+    @endif
+
+    <x-campo etiqueta="Existencia mínima" nombre="existencia_minima" :obligatorio="true">
+        <input type="number" id="existencia_minima" name="existencia_minima" step="0.01" min="0" inputmode="decimal" required
+               value="{{ old('existencia_minima', $producto->existencia_minima ?? 0) }}">
+    </x-campo>
+</x-grupo-campos>
+
+<div class="formulario-acciones">
+    <x-boton :href="$editando ? route('productos.show', $producto->id) : route('productos.index')" variante="secundario">Cancelar</x-boton>
+    <x-boton tipo="submit">{{ $editando ? 'Guardar cambios' : 'Guardar producto' }}</x-boton>
 </div>
