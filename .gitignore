@@ -18,7 +18,6 @@
 /e2e/test-results
 /e2e/playwright-report
 /e2e/capturas
-/public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage

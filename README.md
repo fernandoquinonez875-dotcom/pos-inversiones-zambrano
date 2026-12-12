@@ -32,6 +32,7 @@ Además: inicio y cierre de sesión, historial de precios por producto y categor
 - Laravel 13 con vistas Blade (renderizadas en el servidor)
 - MySQL
 - Laravel Sanctum para la API (token Bearer)
+- Interfaz con CSS propio y TypeScript, compilados con Vite
 - Postman para documentar la API
 
 ## Requisitos
@@ -40,6 +41,7 @@ Además: inicio y cierre de sesión, historial de precios por producto y categor
 - Composer 2
 - MySQL o MariaDB (por ejemplo con XAMPP y phpMyAdmin)
 - Postman (opcional, para probar la API)
+- Node.js 20.19 o superior con npm (solo si se van a modificar los estilos o el TypeScript)
 
 ## Instalación
 
@@ -80,6 +82,21 @@ Además: inicio y cierre de sesión, historial de precios por producto y categor
    ```
 
    El sistema queda en `http://localhost:8000`.
+
+Los estilos y el TypeScript ya vienen compilados en `public/build`, así que para usar el sistema no hace falta Node.
+
+### Modificar los estilos o el TypeScript
+
+Los archivos fuente están en `resources/css` y `resources/ts`. Después de cambiarlos hay que compilar de nuevo:
+
+```bash
+npm install
+npm run build
+```
+
+Mientras se trabaja en el diseño se puede usar `npm run dev` junto con `php artisan serve`: los cambios se ven al guardar, sin compilar. Antes de subir los cambios hay que ejecutar `npm run build`, porque el repositorio guarda la versión compilada.
+
+Si la página aparece sin estilos después de cerrar `npm run dev`, hay que borrar el archivo `public/hot`, que indica a Laravel que use el servidor de desarrollo.
 
 Para volver a dejar la base como recién instalada (solo en la base local de práctica):
 
@@ -244,7 +261,11 @@ app/
 database/
 ├── migrations/
 └── seeders/
-resources/views/        Vistas Blade por módulo
+resources/
+├── views/              Vistas Blade por módulo y componentes de la interfaz
+├── css/                Estilos: colores, componentes y pantallas
+└── ts/                 Comportamiento de la interfaz: listados, avisos, ventanas, factura
+public/build/           Estilos y TypeScript ya compilados
 postman/                Colección de la API
 ```
 
@@ -259,6 +280,12 @@ php artisan test
 ```
 
 Usan una base SQLite en memoria, así que no tocan la base de MySQL. Prueban el acceso web y de la API, el límite de existencia al vender, la devolución al anular y el bloqueo de facturas con la caja cerrada.
+
+Para revisar que el TypeScript no tenga errores de tipos:
+
+```bash
+npm run tipos
+```
 
 ## Fuera del alcance de esta fase
 

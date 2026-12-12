@@ -1,0 +1,24 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-Y3qe_8dd.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/figtree-latin-variable-D_ZTVpCC.woff2"
+    ]
+  },
+  "resources/fonts/figtree/figtree-latin-variable.woff2": {
+    "file": "assets/figtree-latin-variable-D_ZTVpCC.woff2",
+    "src": "resources/fonts/figtree/figtree-latin-variable.woff2"
+  },
+  "resources/ts/app.ts": {
+    "file": "assets/app-BqK2e2UZ.js",
+    "name": "app",
+    "src": "resources/ts/app.ts",
+    "isEntry": true
+  }
+}

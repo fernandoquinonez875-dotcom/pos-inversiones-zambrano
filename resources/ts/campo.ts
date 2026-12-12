@@ -1,6 +1,5 @@
 // Campos con error del servidor: se marcan como inválidos para lectores de pantalla,
 // se asocian a su mensaje y el foco va al primer campo con error.
-// Funciona con el componente x-campo y con los formularios anteriores (.error-campo).
 
 function controlDe(caja: Element): HTMLElement | null {
     return caja.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea');
@@ -23,15 +22,6 @@ document.querySelectorAll('.campo').forEach((campo) => {
         control.setAttribute('aria-invalid', 'true');
         conError.push(control);
     }
-});
-
-document.querySelectorAll<HTMLElement>('.error-campo').forEach((mensaje, i) => {
-    const control = mensaje.parentElement ? controlDe(mensaje.parentElement) : null;
-    if (!control) return;
-    if (!mensaje.id) mensaje.id = `error-campo-${i}`;
-    control.setAttribute('aria-invalid', 'true');
-    describir(control, mensaje.id);
-    conError.push(control);
 });
 
 // Primer campo con error según el orden de la página

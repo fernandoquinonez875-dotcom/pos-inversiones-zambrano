@@ -58,6 +58,7 @@
     gap: var(--esp-2);
     min-height: var(--alto-control);
     margin: 0;
+    font-size: var(--texto-14);
     font-weight: 500;
     cursor: pointer;
 }
