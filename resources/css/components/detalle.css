@@ -145,6 +145,43 @@
     gap: var(--esp-3);
 }
 
+.cierre-campos {
+    display: grid;
+    gap: var(--esp-6);
+}
+
+.cierre-desglose {
+    display: grid;
+    gap: var(--esp-3);
+    margin: var(--esp-6) 0 0;
+    font-size: var(--texto-14);
+}
+
+.cierre-desglose > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--esp-1) var(--esp-3);
+}
+
+.cierre-desglose dt {
+    color: var(--tinta-suave);
+}
+
+.cierre-desglose dd {
+    margin: 0 0 0 auto;
+    font-weight: 600;
+}
+
+.cierre-diferencia,
+.cierre-diferencia .cifra-valor {
+    display: block;
+}
+
+.cierre-diferencia .cifra-valor {
+    min-height: 2.6rem;
+}
+
 .texto-atencion {
     color: var(--naranja-700);
     font-size: var(--texto-14);
