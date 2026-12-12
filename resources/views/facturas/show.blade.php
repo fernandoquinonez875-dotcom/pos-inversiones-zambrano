@@ -1,85 +1,143 @@
 @extends('layouts.app')
 
-@section('titulo', 'Factura ' . $factura->numero_factura)
+@section('titulo', 'Factura '.$factura->numero_factura)
+
+@php
+    $emitida = $factura->estaEmitida();
+    $cantidadProductos = $factura->detalles->count();
+    $totalLargo = (float) $factura->total >= 1000000;
+@endphp
 
 @section('contenido')
-    <div class="encabezado">
-        <h1>Factura {{ $factura->numero_factura }}</h1>
-        <div class="acciones">
-            <a href="{{ route('facturas.index') }}" class="boton boton-sec">Volver</a>
-            <a href="{{ route('facturas.create') }}" class="boton">Nueva venta</a>
-            @if ($factura->estaEmitida() && ! $cajaCerrada)
-                <a href="{{ route('facturas.edit', $factura->id) }}" class="boton">Editar</a>
-                <form method="POST" action="{{ route('facturas.anular', $factura->id) }}"
-                      onsubmit="return confirm('¿Anular la factura? Se devolverá la existencia de los productos.');">
-                    @csrf
-                    <button type="submit" class="boton boton-peligro">Anular</button>
-                </form>
-            @endif
+    <div class="encabezado-pagina">
+        <div class="titulo-con-estado">
+            <h1>Factura {{ $factura->numero_factura }}</h1>
+            <x-badge :estado="$factura->estado" />
         </div>
-    </div>
 
-    <div class="tarjeta">
-        <dl class="detalle">
-            <div><dt>Fecha</dt><dd>{{ $factura->fecha->format('d/m/Y H:i') }}</dd></div>
-            <div><dt>Cliente</dt><dd>{{ $factura->cliente }}</dd></div>
-            <div><dt>Método de pago</dt><dd>{{ ucfirst($factura->metodo_pago) }}</dd></div>
-            <div>
-                <dt>Estado</dt>
-                <dd><span class="etiqueta {{ $factura->estaEmitida() ? 'etiqueta-verde' : 'etiqueta-gris' }}">{{ ucfirst($factura->estado) }}</span></dd>
-            </div>
-            @if ($factura->fecha_anulacion)
-                <div><dt>Anulada el</dt><dd>{{ $factura->fecha_anulacion->format('d/m/Y H:i') }}</dd></div>
+        <div class="acciones">
+            <x-boton :href="route('facturas.index')" variante="secundario">Volver</x-boton>
+            <x-boton :href="route('facturas.create')" variante="secundario">Nueva factura</x-boton>
+            @if (! $cajaCerrada)
+                <form method="POST" action="{{ route('facturas.destroy', $factura->id) }}"
+                      data-confirmar="Eliminar factura"
+                      data-confirmar-mensaje="{{ $emitida ? 'Primero se anulará la factura y se devolverá la existencia de los productos. Después pasará a la papelera.' : 'La factura pasará a la papelera.' }}"
+                      data-confirmar-boton="Eliminar factura"
+                      data-confirmar-tipo="peligro">
+                    @csrf
+                    @method('DELETE')
+                    <x-boton tipo="submit" variante="secundario" icono="eliminar" :carga="false">Eliminar</x-boton>
+                </form>
+                @if ($emitida)
+                    <x-boton :href="route('facturas.edit', $factura->id)" variante="secundario" icono="editar">Editar</x-boton>
+                    <form method="POST" action="{{ route('facturas.anular', $factura->id) }}"
+                          data-confirmar="Anular factura"
+                          data-confirmar-mensaje="La existencia de los productos se devolverá. La factura quedará anulada y ya no se podrá editar."
+                          data-confirmar-boton="Anular factura"
+                          data-confirmar-tipo="peligro">
+                        @csrf
+                        <x-boton tipo="submit" variante="peligro" :carga="false">Anular factura</x-boton>
+                    </form>
+                @endif
             @endif
-        </dl>
-    </div>
-
-    <div class="tarjeta" style="margin-top: 16px;">
-        <h2 style="margin-top: 0; font-size: 18px;">Productos</h2>
-        <div class="tabla-caja">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Producto</th>
-                        <th class="num">Cantidad</th>
-                        <th class="num">Precio unitario</th>
-                        <th class="num">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($factura->detalles as $detalle)
-                        <tr>
-                            <td>{{ $detalle->producto->codigo }}</td>
-                            <td>{{ $detalle->producto->nombre }}</td>
-                            <td class="num">{{ $detalle->cantidad_texto }} {{ $detalle->producto->unidad_medida }}</td>
-                            <td class="num">L {{ number_format($detalle->precio_unitario, 2) }}</td>
-                            <td class="num">L {{ number_format($detalle->subtotal, 2) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="4" class="num">Subtotal</th>
-                        <th class="num">L {{ number_format($factura->subtotal, 2) }}</th>
-                    </tr>
-                    <tr>
-                        <th colspan="4" class="num">Total</th>
-                        <th class="num">L {{ number_format($factura->total, 2) }}</th>
-                    </tr>
-                </tfoot>
-            </table>
         </div>
     </div>
 
     @if ($cajaCerrada)
-        <p class="nota" style="margin-top: 16px;">La caja de este día ya está cerrada: la factura no se puede editar, anular ni eliminar.</p>
-    @else
-        <form method="POST" action="{{ route('facturas.destroy', $factura->id) }}" style="margin-top: 16px;"
-              onsubmit="return confirm('{{ $factura->estaEmitida() ? '¿Eliminar la factura? Primero se anulará y se devolverá la existencia.' : '¿Mover la factura a la papelera?' }}');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="boton boton-peligro">Eliminar factura</button>
-        </form>
+        <p class="nota-obligatorios">La caja de este día ya está cerrada: la factura no se puede editar, anular ni eliminar.</p>
     @endif
+
+    <div class="detalle-rejilla">
+        <x-panel titulo="Datos de la factura">
+            <dl class="datos">
+                <div class="datos-completo">
+                    <dt>Cliente</dt>
+                    <dd>{{ $factura->cliente }}</dd>
+                </div>
+                <div>
+                    <dt>Fecha y hora</dt>
+                    <dd>{{ $factura->fecha->format('d/m/Y H:i') }}</dd>
+                </div>
+                <div>
+                    <dt>Método de pago</dt>
+                    <dd>{{ ucfirst($factura->metodo_pago) }}</dd>
+                </div>
+                <div>
+                    <dt>Estado</dt>
+                    <dd>
+                        @if ($emitida)
+                            Emitida: la existencia ya se descontó.
+                        @else
+                            Anulada{{ $factura->fecha_anulacion ? ' el '.$factura->fecha_anulacion->format('d/m/Y').' a las '.$factura->fecha_anulacion->format('H:i') : '' }}
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt>Productos</dt>
+                    <dd class="num">{{ $cantidadProductos }}</dd>
+                </div>
+            </dl>
+        </x-panel>
+
+        <aside class="resumen-lateral" aria-label="Resumen de la factura">
+            <div class="cifra">
+                <p class="cifra-etiqueta">Total</p>
+                <p @class(['cifra-valor', 'num', 'cifra-larga' => $totalLargo])><x-dinero :valor="$factura->total" /></p>
+                <p class="cifra-nota">Calculado por el sistema con el precio de cada producto al emitir la factura.</p>
+            </div>
+            <div class="cifra">
+                <p class="cifra-etiqueta">Caja del día</p>
+                <p class="cifra-texto">{{ $cajaCerrada ? 'Cerrada' : 'Abierta' }}</p>
+            </div>
+        </aside>
+    </div>
+
+    <x-panel titulo="Productos" :sinRelleno="true">
+        <x-tabla etiqueta="Productos de la factura">
+            <thead>
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col" class="col-flexible">Producto</th>
+                    <th scope="col" class="num">Cantidad</th>
+                    <th scope="col" class="num">Precio unitario</th>
+                    <th scope="col" class="num">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($factura->detalles as $detalle)
+                    <tr>
+                        <td class="secundario"><span class="recortar recortar-codigo">{{ $detalle->producto->codigo }}</span></td>
+                        <td class="col-flexible">
+                            <span class="producto-celda">
+                                @if ($detalle->producto->trashed())
+                                    <span class="recortar">{{ $detalle->producto->nombre }}</span>
+                                    <x-badge estado="papelera" texto="En papelera" />
+                                @else
+                                    <a href="{{ route('productos.show', $detalle->producto_id) }}" class="recortar enlace-fila">{{ $detalle->producto->nombre }}</a>
+                                @endif
+                            </span>
+                        </td>
+                        <td class="num">
+                            <x-cantidad :valor="$detalle->cantidad" />
+                            <span class="secundario"><x-unidad :unidad="$detalle->producto->unidad_medida" :cantidad="$detalle->cantidad" /></span>
+                        </td>
+                        <td class="num"><x-dinero :valor="$detalle->precio_unitario" /></td>
+                        <td class="num"><x-dinero :valor="$detalle->subtotal" /></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5"><x-estado-vacio titulo="No hay productos en esta factura" /></td></tr>
+                @endforelse
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="4" class="num">Subtotal</th>
+                    <td class="num"><x-dinero :valor="$factura->subtotal" /></td>
+                </tr>
+                <tr>
+                    <th scope="row" colspan="4" class="num">Total</th>
+                    <td class="num"><x-dinero :valor="$factura->total" /></td>
+                </tr>
+            </tfoot>
+        </x-tabla>
+    </x-panel>
 @endsection

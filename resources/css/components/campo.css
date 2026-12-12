@@ -188,3 +188,68 @@
     color: var(--tinta-suave);
     font-size: var(--texto-14);
 }
+
+.metodo-pago {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.metodo-pago legend {
+    margin-bottom: 6px;
+    padding: 0;
+}
+
+/* Dos opciones grandes en lugar de una lista: se cambia con un clic o con las flechas */
+.metodo-opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-1);
+    padding: var(--esp-1);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio-control);
+    background: var(--superficie);
+}
+
+.metodo-opcion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    margin: 0;
+    border-radius: 6px;
+    color: var(--tinta-suave);
+    font-size: var(--texto-15);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-clic) ease, color var(--dur-clic) ease;
+}
+
+/* El radio sigue ahí (teclado y lectores de pantalla), pero no se ve */
+.metodo-opcion input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .metodo-opcion:hover:not(:has(input:checked)) {
+        background: var(--azul-050);
+        color: var(--tinta);
+    }
+}
+
+.metodo-opcion:has(input:checked) {
+    background: var(--azul-600);
+    color: white;
+    font-weight: 600;
+}
+
+.metodo-opcion:has(input:focus-visible) {
+    outline: 2px solid var(--azul-600);
+    outline-offset: 2px;
+}
