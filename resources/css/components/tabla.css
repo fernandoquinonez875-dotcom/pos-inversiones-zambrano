@@ -177,6 +177,14 @@
     font-weight: 700;
 }
 
+/* Diferencia de caja: importe y estado juntos, con cifras alineadas. */
+.diferencia-caja {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--esp-1);
+}
+
 /* Pie del listado: "Mostrando 1-15 de 120" y paginación */
 .tabla-pie {
     display: flex;

@@ -1,70 +1,88 @@
+{{-- Resultado que también devuelve el servidor cuando se filtra sin recargar. --}}
+@php
+    $hayFiltros = request()->filled('q') || request()->filled('estado') || request()->filled('tipo_diferencia')
+        || request()->filled('fecha_desde') || request()->filled('fecha_hasta');
+@endphp
+
 @if ($cierres->total() > 0)
-    <p class="resumen">Mostrando {{ $cierres->firstItem() }} a {{ $cierres->lastItem() }} de {{ $cierres->total() }} cierres</p>
-
-    <div class="tabla-caja">
-        <table>
-            <thead>
+    <x-tabla :etiqueta="$papelera ? 'Cierres en la papelera' : 'Lista de cierres de caja'">
+        <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col" class="col-flexible">Responsable</th>
+                <th scope="col" class="num">Fondo</th>
+                <th scope="col" class="num">Ventas efectivo</th>
+                <th scope="col" class="num">Esperado</th>
+                <th scope="col" class="num">Contado</th>
+                <th scope="col" class="num">Diferencia</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-acciones"><span class="solo-lector">Acciones</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($cierres as $cierre)
                 <tr>
-                    <th>Fecha</th>
-                    <th>Responsable</th>
-                    <th class="num">Fondo</th>
-                    <th class="num">Ventas efectivo</th>
-                    <th class="num">Esperado</th>
-                    <th class="num">Contado</th>
-                    <th class="num">Diferencia</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($cierres as $cierre)
-                    <tr>
-                        <td>{{ $cierre->fecha->format('d/m/Y') }}</td>
-                        <td>{{ $cierre->responsable }}</td>
-                        <td class="num">L {{ number_format($cierre->fondo_inicial, 2) }}</td>
-                        @if ($cierre->estaAbierto())
-                            <td class="num" colspan="4" style="text-align: center; color: #6b7280;">Se calcula al cerrar</td>
+                    <td>
+                        @if ($papelera)
+                            {{ $cierre->fecha->format('d/m/Y') }}
                         @else
-                            <td class="num">L {{ number_format($cierre->total_efectivo, 2) }}</td>
-                            <td class="num">L {{ number_format($cierre->efectivo_esperado, 2) }}</td>
-                            <td class="num">L {{ number_format($cierre->efectivo_contado, 2) }}</td>
-                            <td class="num">
-                                <span class="etiqueta {{ $cierre->color_diferencia }}">
-                                    L {{ number_format($cierre->diferencia, 2) }} · {{ ucfirst($cierre->tipo_diferencia) }}
-                                </span>
-                            </td>
+                            <a href="{{ route('cierres.show', $cierre->id) }}" class="enlace-fila">{{ $cierre->fecha->format('d/m/Y') }}</a>
                         @endif
-                        <td>
-                            <span class="etiqueta {{ $cierre->estaAbierto() ? 'etiqueta-amarilla' : 'etiqueta-gris' }}">{{ ucfirst($cierre->estado) }}</span>
+                    </td>
+                    <td class="col-flexible"><span class="recortar">{{ $cierre->responsable }}</span></td>
+                    <td class="num"><x-dinero :valor="$cierre->fondo_inicial" /></td>
+                    @if ($cierre->estaAbierto())
+                        <td colspan="4" class="secundario">Se calcula al cerrar</td>
+                    @else
+                        <td class="num"><x-dinero :valor="$cierre->total_efectivo" /></td>
+                        <td class="num"><x-dinero :valor="$cierre->efectivo_esperado" /></td>
+                        <td class="num"><x-dinero :valor="$cierre->efectivo_contado" /></td>
+                        <td class="num">
+                            <span class="diferencia-caja">
+                                <span><x-dinero :valor="$cierre->diferencia" /></span>
+                                <x-badge :estado="$cierre->tipo_diferencia" />
+                            </span>
                         </td>
-                        <td>
-                            <div class="acciones-fila">
-                                @if ($papelera)
-                                    <form method="POST" action="{{ route('cierres.restaurar', $cierre->id) }}">
-                                        @csrf
-                                        <button type="submit" class="boton boton-ok boton-peq">Restaurar</button>
-                                    </form>
-                                @else
-                                    <a class="boton boton-sec boton-peq" href="{{ route('cierres.show', $cierre->id) }}">Ver</a>
-                                    @if ($cierre->estaAbierto())
-                                        <a class="boton boton-ok boton-peq" href="{{ route('cierres.cerrar.form', $cierre->id) }}">Cerrar caja</a>
-                                    @endif
+                    @endif
+                    <td><x-badge :estado="$cierre->estado" /></td>
+                    <td class="col-acciones">
+                        <div class="acciones-tabla">
+                            @if ($papelera)
+                                <form method="POST" action="{{ route('cierres.restaurar', $cierre->id) }}">
+                                    @csrf
+                                    <x-boton tipo="submit" variante="secundario" icono="restaurar" peq>Restaurar</x-boton>
+                                </form>
+                            @else
+                                <x-boton-icono icono="ver" etiqueta="Ver detalle" :href="route('cierres.show', $cierre->id)" />
+                                @if ($cierre->estaAbierto())
+                                    <x-boton :href="route('cierres.cerrar.form', $cierre->id)" variante="secundario" peq>Cerrar caja</x-boton>
                                 @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </x-tabla>
 
-    {{ $cierres->links() }}
+    <div class="tabla-pie">
+        <p data-listado-resumen>
+            Mostrando <strong>{{ $cierres->firstItem() }}-{{ $cierres->lastItem() }}</strong>
+            de <strong>{{ number_format($cierres->total()) }}</strong> {{ $cierres->total() === 1 ? 'cierre' : 'cierres' }}
+        </p>
+        {{ $cierres->links() }}
+    </div>
+@elseif ($papelera && ! $hayFiltros)
+    <x-estado-vacio titulo="La papelera está vacía" mensaje="Aquí aparecen los registros de caja eliminados."
+                    icono="papelera" data-listado-resumen />
+@elseif ($hayFiltros)
+    <x-estado-vacio titulo="No hay cierres con esos criterios" mensaje="Prueba con otro responsable, cambia las fechas o limpia los filtros."
+                    data-listado-resumen>
+        <x-boton :href="request()->url()" variante="secundario" data-listado-limpiar>Limpiar filtros</x-boton>
+    </x-estado-vacio>
 @else
-    <p class="vacio">
-        @if ($papelera)
-            La papelera está vacía.
-        @else
-            No se encontraron cierres con esos criterios.
-        @endif
-    </p>
+    <x-estado-vacio titulo="Todavía no hay registros de caja" mensaje="Abre la caja del día para registrar el fondo inicial."
+                    icono="caja" data-listado-resumen>
+        <x-boton :href="route('cierres.create')" icono="agregar">Abrir caja</x-boton>
+    </x-estado-vacio>
 @endif

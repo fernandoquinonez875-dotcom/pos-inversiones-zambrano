@@ -1,53 +1,29 @@
-{{-- Búsqueda y filtros de cierres. Recibe: $accion, $filtros --}}
-<form method="GET" action="{{ $accion }}" class="filtros" data-listado-form>
-    <div>
-        <label for="q">Buscar (responsable u observaciones)</label>
-        <input type="text" id="q" name="q" maxlength="100" value="{{ $filtros['q'] ?? '' }}">
-    </div>
+{{-- Los filtros actualizan la tabla; sin JavaScript se usa el botón Buscar. --}}
+<form method="GET" action="{{ $accion }}" class="filtros-barra" role="search" aria-label="Buscar y filtrar cierres de caja" data-listado-filtros>
+    <x-busqueda :valor="$filtros['q'] ?? ''" placeholder="Responsable u observaciones" />
 
-    <div>
-        <label for="estado">Estado</label>
+    <x-campo etiqueta="Estado" nombre="estado">
         <select id="estado" name="estado">
             <option value="">Todos</option>
             <option value="abierto" @selected(($filtros['estado'] ?? '') === 'abierto')>Abierto</option>
             <option value="cerrado" @selected(($filtros['estado'] ?? '') === 'cerrado')>Cerrado</option>
         </select>
-    </div>
+    </x-campo>
 
-    <div>
-        <label for="tipo_diferencia">Diferencia</label>
+    <x-campo etiqueta="Diferencia" nombre="tipo_diferencia">
         <select id="tipo_diferencia" name="tipo_diferencia">
             <option value="">Todas</option>
             @foreach (['cuadrado' => 'Cuadrado', 'faltante' => 'Faltante', 'sobrante' => 'Sobrante'] as $valor => $texto)
                 <option value="{{ $valor }}" @selected(($filtros['tipo_diferencia'] ?? '') === $valor)>{{ $texto }}</option>
             @endforeach
         </select>
-    </div>
+    </x-campo>
 
-    <div>
-        <label for="fecha_desde">Desde</label>
-        <input type="date" id="fecha_desde" name="fecha_desde" value="{{ $filtros['fecha_desde'] ?? '' }}">
-    </div>
+    <x-rango-fechas :desde="$filtros['fecha_desde'] ?? ''" :hasta="$filtros['fecha_hasta'] ?? ''" />
+    <x-por-pagina :valor="$filtros['per_page'] ?? 10" />
 
-    <div>
-        <label for="fecha_hasta">Hasta</label>
-        <input type="date" id="fecha_hasta" name="fecha_hasta" value="{{ $filtros['fecha_hasta'] ?? '' }}">
-    </div>
-
-    <div>
-        <label for="per_page">Por página</label>
-        <select id="per_page" name="per_page">
-            @foreach ([10, 15, 25, 50] as $cantidad)
-                <option value="{{ $cantidad }}" @selected(($filtros['per_page'] ?? 10) == $cantidad)>{{ $cantidad }}</option>
-            @endforeach
-        </select>
-    </div>
-
-    <div class="acciones">
-        <button type="submit" class="boton">Buscar</button>
-        <a href="{{ $accion }}" class="boton boton-sec">Limpiar</a>
+    <div class="filtros-acciones">
+        <x-boton tipo="submit" variante="secundario" icono="buscar" :carga="false" data-solo-sin-js>Buscar</x-boton>
+        <x-boton :href="$accion" variante="fantasma" data-listado-limpiar>Limpiar</x-boton>
     </div>
 </form>
-@foreach (['q', 'estado', 'tipo_diferencia', 'fecha_desde', 'fecha_hasta', 'per_page'] as $campo)
-    @error($campo) <div class="error-campo">{{ $message }}</div> @enderror
-@endforeach
