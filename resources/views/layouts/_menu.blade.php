@@ -2,10 +2,10 @@
 @php
     $opciones = [
         ['ruta' => 'inicio', 'activa' => 'inicio', 'icono' => 'inicio', 'texto' => 'Inicio'],
-        ['ruta' => 'productos.index', 'activa' => 'productos.*', 'icono' => 'productos', 'texto' => 'Productos'],
+        ['ruta' => 'productos.index', 'activa' => 'productos.*', 'icono' => 'productos', 'texto' => 'Productos', 'contador' => 'productos', 'etiqueta' => 'productos con existencia baja', 'singular' => 'producto con existencia baja'],
         ['ruta' => 'facturas.index', 'activa' => 'facturas.*', 'icono' => 'facturacion', 'texto' => 'Facturación'],
-        ['ruta' => 'compras.index', 'activa' => 'compras.*', 'icono' => 'compras', 'texto' => 'Compras'],
-        ['ruta' => 'requisiciones.index', 'activa' => 'requisiciones.*', 'icono' => 'requisiciones', 'texto' => 'Requisiciones'],
+        ['ruta' => 'compras.index', 'activa' => 'compras.*', 'icono' => 'compras', 'texto' => 'Compras', 'contador' => 'compras', 'etiqueta' => 'compras pendientes', 'singular' => 'compra pendiente'],
+        ['ruta' => 'requisiciones.index', 'activa' => 'requisiciones.*', 'icono' => 'requisiciones', 'texto' => 'Requisiciones', 'contador' => 'requisiciones', 'etiqueta' => 'requisiciones pendientes', 'singular' => 'requisición pendiente'],
         ['ruta' => 'cierres.index', 'activa' => 'cierres.*', 'icono' => 'caja', 'texto' => 'Cierre de caja'],
     ];
 @endphp
@@ -26,6 +26,10 @@
                        @if (request()->routeIs($opcion['activa'])) aria-current="page" @endif>
                         <x-icono :nombre="$opcion['icono']" />
                         <span>{{ $opcion['texto'] }}</span>
+                        @isset($opcion['contador'])
+                            <x-contador :valor="$contadoresMenu[$opcion['contador']]"
+                                        :etiqueta="$contadoresMenu[$opcion['contador']] === 1 ? $opcion['singular'] : $opcion['etiqueta']" />
+                        @endisset
                     </a>
                 </li>
             @endforeach
