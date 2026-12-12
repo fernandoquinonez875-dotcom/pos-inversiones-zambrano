@@ -1,0 +1,44 @@
+/* Páginas de error. Con sesión usan el panel normal del sistema; sin sesión,
+   una tarjeta blanca con el logo sobre el fondo oscuro del inicio de sesión. */
+
+.error-invitado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100% - 3rem, 32rem);
+    margin: max(var(--esp-6), calc(50vh - 15rem)) auto var(--esp-6);
+    padding: var(--esp-12) var(--esp-8) var(--esp-8);
+    border-radius: var(--radio-cuerpo);
+    background: var(--superficie);
+    text-align: center;
+}
+
+.error-invitado-logo {
+    width: 7rem;
+    height: auto;
+    margin-bottom: var(--esp-6);
+}
+
+.error-invitado h1 {
+    margin-bottom: var(--esp-2);
+    font-size: var(--texto-28);
+}
+
+.error-invitado-mensaje {
+    max-width: 26rem;
+    margin-bottom: var(--esp-6);
+    color: var(--tinta-suave);
+}
+
+/* Código del error: dato para quien da soporte, sin protagonismo */
+.error-codigo {
+    margin-top: var(--esp-6);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    text-align: center;
+}
+
+.panel .error-codigo {
+    margin-top: 0;
+    padding-bottom: var(--esp-2);
+}

@@ -25,6 +25,7 @@
 @import './paginas/acceso.css';
 @import './paginas/venta.css';
 @import './paginas/inicio.css';
+@import './paginas/error.css';
 
 /* Clases anteriores de las vistas. Se mantienen mientras se rediseñan los módulos. */
 @import './legado.css';

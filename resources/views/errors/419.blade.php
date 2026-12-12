@@ -10,6 +10,7 @@
             'titulo' => 'Formulario vencido',
             'mensaje' => 'La página estuvo abierta mucho tiempo y el formulario venció.',
             'detalle' => 'Vuelve a la página y envíalo de nuevo. Los datos no se guardaron.',
+            'codigo' => 419,
         ])
     @else
         @include('auth._acceso', [

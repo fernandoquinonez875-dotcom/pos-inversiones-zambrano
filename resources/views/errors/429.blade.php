@@ -17,6 +17,7 @@
         @include('errors._mensaje', [
             'titulo' => 'Demasiados intentos',
             'mensaje' => 'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
+            'codigo' => 429,
         ])
     @else
         @include('auth._acceso', [
