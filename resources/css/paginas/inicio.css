@@ -1,0 +1,127 @@
+/* Inicio: ventas del día, caja y accesos a lo que necesita revisión. */
+.inicio-ventas {
+    display: grid;
+    gap: var(--esp-4);
+    margin: 0;
+}
+
+.inicio-ventas > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-1) var(--esp-4);
+}
+
+.inicio-ventas dt {
+    color: var(--tinta-suave);
+}
+
+.inicio-ventas dd {
+    margin: 0 0 0 auto;
+    font-size: var(--texto-18);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.inicio-ventas .inicio-total {
+    padding-top: var(--esp-4);
+    border-top: 1px solid var(--borde);
+}
+
+.inicio-total dt {
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+.inicio-total dd {
+    font-size: var(--texto-28);
+    font-weight: 700;
+}
+
+.inicio-ventas-pie {
+    margin-top: var(--esp-6);
+    font-size: var(--texto-14);
+}
+
+.inicio-ventas-pie a {
+    font-weight: 600;
+}
+
+.inicio-ventas-pie p {
+    margin-top: var(--esp-1);
+    color: var(--tinta-suave);
+}
+
+.inicio-caja {
+    gap: var(--esp-4);
+}
+
+.inicio-caja-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-2);
+}
+
+.inicio-caja > p {
+    color: color-mix(in srgb, var(--azul-900) 75%, white);
+    font-size: var(--texto-14);
+}
+
+.inicio-caja > .boton {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.inicio-pendientes {
+    margin-bottom: var(--esp-6);
+}
+
+.inicio-pendientes ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-6);
+    margin: var(--esp-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.inicio-pendientes a {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    height: 100%;
+    padding-block: var(--esp-3);
+    border-bottom: 1px solid var(--borde-control);
+    color: var(--tinta);
+    text-decoration: none;
+}
+
+.inicio-pendientes a:hover {
+    color: var(--azul-600);
+    border-color: currentColor;
+}
+
+.inicio-pendientes a:hover span {
+    text-decoration: underline;
+}
+
+.inicio-pendientes strong {
+    flex-shrink: 0;
+    font-size: var(--texto-22);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inicio-pendientes span {
+    min-width: 0;
+    font-size: var(--texto-14);
+}
+
+@media (max-width: 72rem) {
+    .inicio-pendientes ul {
+        gap: var(--esp-4);
+    }
+}
