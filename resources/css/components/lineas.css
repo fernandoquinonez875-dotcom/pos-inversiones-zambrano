@@ -1,10 +1,14 @@
 /* Líneas de detalle editables (componente x-lineas): productos de una compra o requisición.
-   La tabla llega a los bordes del panel, como la de un listado; sin tarjeta dentro de la tarjeta. */
+   Es una tabla, así que va en su propio panel y llega a sus bordes. */
 
 .lineas {
-    margin-top: var(--esp-6);
-    padding-top: var(--esp-6);
-    border-top: 1px solid var(--borde);
+    margin-top: var(--esp-8);
+    padding: var(--esp-6) var(--esp-6) var(--esp-4);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-panel);
+    overflow: clip;
 }
 
 .lineas-cabecera {
@@ -80,6 +84,12 @@
 .tabla-editable .col-precio {
     width: 10rem;
     min-width: 10rem;
+}
+
+/* El producto elegido debe poder leerse aunque falte espacio: si no cabe todo,
+   la tabla se desplaza dentro del panel en lugar de encoger el selector */
+.tabla.tabla-editable .col-flexible {
+    min-width: 10.5rem;
 }
 
 /* Texto y cifras quedan a la altura del texto de los campos */

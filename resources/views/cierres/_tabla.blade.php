@@ -5,7 +5,7 @@
 @endphp
 
 @if ($cierres->total() > 0)
-    <x-tabla :etiqueta="$papelera ? 'Cierres en la papelera' : 'Lista de cierres de caja'">
+    <x-tabla class="tabla-apretada" :etiqueta="$papelera ? 'Cierres en la papelera' : 'Lista de cierres de caja'">
         <thead>
             <tr>
                 <th scope="col">Fecha</th>

@@ -1,0 +1,34 @@
+/* Barra de progreso: una cifra frente a su referencia (existencia contra el mínimo,
+   efectivo contado contra el esperado). Siempre va con los números escritos al lado. */
+
+.barra {
+    position: relative;
+    height: 0.5rem;
+    margin-top: var(--esp-3);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tinta) 14%, transparent);
+}
+
+.barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--azul-600);
+}
+
+.barra-naranja .barra-relleno { background: var(--naranja-500); }
+.barra-rojo .barra-relleno { background: var(--rojo-600); }
+.barra-verde .barra-relleno { background: var(--verde-700); }
+
+/* Línea de referencia (dónde queda el mínimo, o lo esperado en el cierre).
+   Lleva un filo claro a los lados para que se vea igual sobre el relleno y sobre el carril. */
+.barra-marca {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    background: var(--tinta);
+    box-shadow: 0 0 0 1.5px var(--superficie);
+    /* Centrada en su valor, no empezando en él */
+    transform: translateX(-50%);
+}

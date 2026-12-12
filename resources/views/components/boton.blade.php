@@ -1,6 +1,7 @@
 {{-- Botón. Variantes: principal, secundario, fantasma, peligro.
      Con href se dibuja como enlace. Los de tipo submit pasan a "cargando" al enviar el formulario
-     (se desactiva con :carga="false"). Brillo solo en "Iniciar sesión" y "Emitir factura". --}}
+     (se desactiva con :carga="false"). Brillo solo en "Iniciar sesión" y "Emitir factura".
+     El color líquido es solo del botón del login. --}}
 @props([
     'variante' => 'principal',
     'tipo' => 'button',
@@ -9,6 +10,7 @@
     'peq' => false,
     'ancho' => false,
     'brillo' => false,
+    'liquido' => false,
     'carga' => true,
 ])
 
@@ -19,6 +21,7 @@
         $peq ? 'boton-peq' : null,
         $ancho ? 'boton-ancho' : null,
         $brillo ? 'boton-brillo' : null,
+        $liquido ? 'boton-liquido' : null,
     ])->filter()->implode(' ');
 @endphp
 
@@ -32,6 +35,7 @@
 @else
     <button type="{{ $tipo }}" {{ $attributes->merge(['class' => $clases]) }}
             @if ($tipo === 'submit' && $carga) data-accion @endif>
+        @if ($liquido) <span class="boton-manchas" aria-hidden="true"></span> @endif
         <span class="boton-texto">
             @if ($icono) <x-icono :nombre="$icono" :tamano="18" /> @endif
             {{ $slot }}

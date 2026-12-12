@@ -16,8 +16,9 @@ class AuthController extends Controller
 
         $usuario = User::where('username', $datos['username'])->first();
 
-        // Mismo mensaje si falla el usuario o la contraseña, para no dar pistas.
-        if (! $usuario || ! Hash::check($datos['password'], $usuario->password)) {
+        // Mismo mensaje si falla el usuario, la contraseña o la cuenta está pendiente,
+        // para no dar pistas.
+        if (! $usuario || ! $usuario->estaActivo() || ! Hash::check($datos['password'], $usuario->password)) {
             return response()->json(['message' => 'Credenciales incorrectas.'], 401);
         }
 

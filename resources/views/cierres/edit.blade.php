@@ -10,11 +10,11 @@
         </div>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('cierres.update', $cierre->id) }}" novalidate>
             @csrf
             @method('PUT')
             @include('cierres._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

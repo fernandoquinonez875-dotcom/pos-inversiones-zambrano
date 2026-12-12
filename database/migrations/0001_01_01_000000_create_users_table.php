@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // pendiente: solicitó una cuenta y todavía no la aprueban. Solo entra quien está activo
+            $table->string('estado', 20)->default('pendiente')->index();
             $table->rememberToken();
             $table->timestamps();
         });

@@ -1,4 +1,15 @@
-/* Listado de un módulo: barra de filtros arriba del panel y resultado (tabla o estado) abajo. */
+/* Listado de un módulo, en tres piezas apiladas: panel de filtros, panel de la tabla
+   y el pie teñido de la tabla. Cada pieza flota por separado sobre el cuerpo. */
+.listado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+/* Dentro del listado la separación la da el gap, no el margen entre paneles */
+.listado > .panel + .panel {
+    margin-top: 0;
+}
 
 /* Los campos se alinean por arriba: si uno muestra un error debajo, los demás no se mueven.
    Lo que no lleva etiqueta (casilla y botones) baja lo mismo que mide una etiqueta. */
@@ -9,7 +20,6 @@
     align-items: flex-start;
     gap: var(--esp-3);
     padding: var(--esp-4) var(--esp-6);
-    border-bottom: 1px solid var(--borde);
 }
 
 .filtros-barra .campo-etiqueta {
@@ -94,12 +104,14 @@
     text-underline-offset: 3px;
 }
 
+/* La categoría y el código son apoyo: ceden el ancho antes que la existencia y el estado,
+   que son las columnas que de verdad se miran. El texto completo queda en el tooltip. */
 .tabla .recortar-corto {
-    max-width: 10rem;
+    max-width: 8rem;
 }
 
 .tabla .recortar-codigo {
-    max-width: 8rem;
+    max-width: 6rem;
 }
 
 /* Existencia con su aviso: el badge va antes de la cifra */

@@ -91,7 +91,7 @@
         </ul>
     </section>
 
-    <x-panel titulo="Últimas facturas" :sinRelleno="true">
+    <x-panel titulo="Últimas facturas" :sinRelleno="true" class="inicio-facturas">
         <x-slot:acciones>
             <x-boton :href="route('facturas.index')" variante="fantasma" peq>Ver todas</x-boton>
         </x-slot:acciones>

@@ -7,12 +7,12 @@
         <h1>Nuevo producto</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('productos.store') }}" id="form-producto" novalidate>
             @csrf
             @include('productos._form')
         </form>
-    </x-panel>
+    </div>
 
     @include('productos._categoria_nueva')
 @endsection

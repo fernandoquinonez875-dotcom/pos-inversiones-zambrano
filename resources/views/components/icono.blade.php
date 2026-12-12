@@ -1,4 +1,4 @@
-{{-- Icono de línea del sprite public/img/iconos.svg (Lucide, licencia ISC). Es decorativo: el texto o el aria-label del botón dicen qué hace. --}}
+{{-- Icono de línea del sprite public/img/iconos.svg (Lucide, licencia ISC; la caja registradora, Tabler, licencia MIT). Es decorativo: el texto o el aria-label del botón dicen qué hace. --}}
 @props(['nombre', 'tamano' => 20])
 
 <svg {{ $attributes->merge(['class' => 'icono']) }} width="{{ $tamano }}" height="{{ $tamano }}" viewBox="0 0 24 24"

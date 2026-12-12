@@ -1,11 +1,11 @@
-/* Tabla de listado: encabezado fijo, filas con hover suave, números a la derecha.
-   Si no cabe, se desplaza dentro de su panel (nunca desborda la página). */
+/* Tabla de listado: banda de encabezado, filas con hover suave, números a la derecha.
+   Crece con su contenido: la página se desplaza una sola vez, sin barras anidadas.
+   Si a lo ancho no cabe, solo entonces se desplaza de lado dentro de su panel. */
 
 .tabla-contenedor {
     position: relative;
-    max-height: max(20rem, calc(100vh - 16rem));
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
 }
 
 .tabla-contenedor:focus-visible {
@@ -13,16 +13,37 @@
 }
 
 .tabla {
+    /* Medidas de la tabla en un solo lugar: así "apretarla" es cambiar estas seis */
+    --tabla-texto: var(--texto-15);
+    --tabla-relleno: var(--esp-3);
+    --tabla-relleno-borde: var(--esp-6);
+    --tabla-boton: var(--alto-control-peq);
+    --tabla-separacion: var(--esp-1);
+    --tabla-minimo-flexible: 10rem;
+    --tabla-titulo-salto: nowrap;
+
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: var(--texto-15);
+    font-size: var(--tabla-texto);
+}
+
+/* Tabla apretada: la usan los listados con muchas columnas (Cierre de caja) para
+   que quepan sin desplazarse de lado */
+.tabla-apretada {
+    --tabla-texto: var(--texto-14);
+    --tabla-relleno: var(--esp-2);
+    --tabla-relleno-borde: var(--esp-3);
+    --tabla-boton: 2rem;
+    --tabla-separacion: 0px;
+    --tabla-minimo-flexible: 6.5rem;
+    --tabla-titulo-salto: normal;
 }
 
 .tabla th,
 .tabla td {
     height: 3.5rem;
-    padding: 0 var(--esp-3);
+    padding: 0 var(--tabla-relleno);
     border-bottom: 1px solid var(--borde);
     text-align: left;
     vertical-align: middle;
@@ -31,19 +52,21 @@
 
 .tabla th:first-child,
 .tabla td:first-child {
-    padding-left: var(--esp-6);
+    padding-left: var(--tabla-relleno-borde);
 }
 
 .tabla th:last-child,
 .tabla td:last-child {
-    padding-right: var(--esp-6);
+    padding-right: var(--tabla-relleno-borde);
 }
 
+/* Banda de encabezado: da la cabeza del panel, sin repetir el título de la página.
+   Cuando la tabla va apretada, el título de una columna puede partirse en dos líneas
+   para que la tabla quepa; con espacio de sobra se queda en una. Los datos nunca se parten. */
 .tabla thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     height: 2.75rem;
+    white-space: var(--tabla-titulo-salto);
+    line-height: 1.2;
     border-radius: 0;
     background: var(--azul-050);
     color: var(--tinta-suave);
@@ -80,7 +103,7 @@
    antes de que la tabla tenga que desplazarse. Tiene un ancho mínimo para que se pueda leer (menor en pantallas angostas). */
 .tabla .col-flexible {
     width: 100%;
-    min-width: 10rem;
+    min-width: var(--tabla-minimo-flexible);
     max-width: 0;
 }
 
@@ -93,10 +116,28 @@
 }
 
 /* Columna de acciones: iconos juntos. Van desde la izquierda para que "Ver" quede
-   en el mismo lugar aunque una fila no tenga Editar ni Eliminar */
+   en el mismo lugar aunque una fila no tenga Editar ni Eliminar.
+   En reposo se ven apagados para que se note que la fila tiene acciones, y se encienden
+   al pasar el mouse o al entrar el foco. En pantallas sin mouse van siempre encendidos. */
 .tabla .acciones-tabla {
     display: flex;
-    gap: var(--esp-1);
+    gap: var(--tabla-separacion);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tabla tbody .acciones-tabla {
+        opacity: 0.7;
+        transition: opacity var(--dur-clic) ease;
+    }
+
+    .tabla tbody tr:hover .acciones-tabla,
+    .tabla tbody tr:focus-within .acciones-tabla {
+        opacity: 1;
+    }
+}
+
+.tabla .acciones-tabla .boton-icono {
+    width: var(--tabla-boton);
 }
 
 .tabla .acciones-tabla form {
@@ -115,8 +156,9 @@
     background: var(--azul-050);
 }
 
-/* La línea que separa las acciones solo aparece cuando de verdad hay desplazamiento:
-   la línea de tiempo del scroll horizontal solo está activa si la tabla no cabe */
+/* La sombra que separa las acciones solo aparece cuando de verdad hay desplazamiento:
+   la línea de tiempo del scroll horizontal solo está activa si la tabla no cabe.
+   Sin ella, las columnas tapadas se verían cortadas a la mitad sin explicación. */
 @supports (animation-timeline: scroll()) {
     .tabla-contenedor {
         scroll-timeline: --tabla-horizontal inline;
@@ -131,29 +173,24 @@
 @keyframes linea-acciones {
     from,
     to {
-        box-shadow: -1px 0 0 var(--borde);
+        box-shadow:
+            -1px 0 0 var(--borde),
+            -10px 0 14px -8px color-mix(in srgb, var(--tinta) 30%, transparent);
     }
 }
 
-/* En pantallas angostas las celdas se aprietan un poco */
+/* En pantallas angostas la tabla se aprieta para que no haya que desplazarla de lado:
+   letra un punto menor, celdas más juntas y botones de acción más pequeños */
 @media (max-width: 72rem) {
-    .tabla th,
-    .tabla td {
-        padding: 0 var(--esp-2);
-    }
-
-    .tabla th:first-child,
-    .tabla td:first-child {
-        padding-left: var(--esp-4);
-    }
-
-    .tabla th:last-child,
-    .tabla td:last-child {
-        padding-right: var(--esp-4);
-    }
-
-    .tabla .col-flexible {
-        min-width: 7.5rem;
+    /* En pantallas angostas todas las tablas se aprietan igual */
+    .tabla {
+        --tabla-texto: var(--texto-14);
+        --tabla-relleno: var(--esp-2);
+        --tabla-relleno-borde: var(--esp-3);
+        --tabla-boton: 2rem;
+        --tabla-separacion: 0px;
+        --tabla-minimo-flexible: 6.5rem;
+        --tabla-titulo-salto: normal;
     }
 
     /* Fecha y hora: la hora baja a una segunda línea para dar espacio al nombre */
@@ -194,6 +231,7 @@
     gap: var(--esp-3) var(--esp-4);
     padding: var(--esp-4) var(--esp-6);
     border-top: 1px solid var(--borde);
+    background: var(--azul-050);
     color: var(--tinta-suave);
     font-size: var(--texto-14);
 }

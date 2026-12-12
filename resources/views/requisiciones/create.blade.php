@@ -7,10 +7,10 @@
         <h1>Nueva requisición</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('requisiciones.store') }}" id="form-requisicion" novalidate>
             @csrf
             @include('requisiciones._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

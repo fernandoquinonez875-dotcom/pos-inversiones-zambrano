@@ -7,10 +7,10 @@
         <h1>Abrir caja</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('cierres.store') }}" novalidate>
             @csrf
             @include('cierres._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

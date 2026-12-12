@@ -99,7 +99,7 @@ function prepararVenta(formulario: HTMLFormElement): void {
         item.append(
             nuevo('span', 'resultado-nombre recortar', producto.nombre),
             nuevo('span', 'resultado-precio', dinero(producto.precio)),
-            nuevo('span', 'resultado-codigo', producto.codigo),
+            nuevo('span', 'resultado-codigo recortar', producto.codigo),
             existencia,
         );
         return item;

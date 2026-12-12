@@ -1,82 +1,208 @@
 /* Pantalla de acceso (login, sesión expirada, demasiados intentos).
-   Dos capas con esquinas redondeadas sobre un fondo un tono más oscuro que el azul de la marca. */
+   Tarjeta blanca sobre un degradado de la marca. La mitad izquierda es decorativa:
+   formas de colores del logo con el color moviéndose despacio dentro de ellas. */
 
 .pagina-invitado {
-    --fondo-invitado: color-mix(in srgb, var(--azul-900) 72%, black);
-    --naranja-claro: color-mix(in srgb, var(--naranja-500) 60%, white);
-    --rojo-claro: color-mix(in srgb, var(--rojo-600) 35%, white);
-    --campo-oscuro: color-mix(in srgb, white 8%, var(--azul-900));
     /* flow-root evita que el margen de la tarjeta se salga del body y cree desplazamiento */
     display: flow-root;
     min-height: 100vh;
-    background: var(--fondo-invitado);
+    background:
+        linear-gradient(135deg,
+            var(--azul-900) 0%,
+            var(--azul) 42%,
+            var(--azul) 62%,
+            var(--naranja) 155%);
+    background-attachment: fixed;
 }
 
 .acceso {
     display: grid;
-    grid-template-columns: 55fr 45fr;
-    width: min(100% - 3rem, 80rem);
-    min-height: calc(100vh - 3rem);
-    margin: var(--esp-6) auto;
-    overflow: hidden;
+    place-items: center;
+    min-height: 100vh;
+    padding: var(--esp-6);
+}
+
+.acceso-tarjeta {
+    display: grid;
+    grid-template-columns: 47fr 53fr;
+    width: min(56rem, 100%);
+    min-height: min(34rem, 86vh);
+    overflow: clip;
     border-radius: var(--radio-cuerpo);
     background: var(--superficie);
+    box-shadow: var(--sombra-flotante);
+    animation: acceso-entra var(--dur-ventana) var(--curva-salida) both;
 }
 
-/* ---------- Capa clara: la marca ---------- */
+/* Entra una sola vez, al cargar. Dentro de la tarjeta no entra nada escalonado:
+   el login se abre varias veces al día y un escalonado estorbaría todas esas veces. */
+@keyframes acceso-entra {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
 
-.acceso-marca {
+/* ---------- Mitad decorativa ---------- */
+
+/* Las medidas de las formas van en cqw (porcentaje del ancho de esta mitad),
+   así todo el dibujo crece y se encoge junto, sin recalcular nada. */
+.acceso-deco {
     position: relative;
+    container-type: inline-size;
     min-width: 0;
+    overflow: clip;
 }
 
-.acceso-dibujo {
+.acceso-anillo {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: -19cqw;
+    left: 1cqw;
+    width: 68cqw;
+    height: 150cqw;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--azul) 13%, transparent);
+    transform: rotate(-45deg);
 }
 
-.acceso-forma { fill: var(--azul-100); }
-.circulo-azul { fill: var(--azul-600); fill-opacity: 0.06; }
-.circulo-naranja { fill: var(--naranja-500); fill-opacity: 0.1; }
-.circulo-rojo { fill: var(--rojo-600); fill-opacity: 0.06; }
-
-.acceso-negocio {
+/* Base de color sólido; las manchas van en la capa de adentro */
+.liquido {
     position: absolute;
-    bottom: var(--esp-8);
-    left: var(--esp-8);
-    color: var(--tinta-suave);
-    font-size: var(--texto-14);
-    font-weight: 500;
+    overflow: hidden;
 }
 
-/* ---------- Capa oscura: el formulario ---------- */
+.liquido::before {
+    content: '';
+    position: absolute;
+    /* Más grande que la forma para que al girar nunca se vea un borde vacío */
+    inset: -70%;
+    animation: acceso-fluir 20s linear infinite;
+    will-change: transform;
+}
 
-.acceso-panel {
-    display: grid;
-    place-items: center;
+/* La forma no se deforma: lo que gira y se desplaza es el color de adentro */
+@keyframes acceso-fluir {
+    0% { transform: rotate(0) translate(0, 0); }
+    50% { transform: rotate(180deg) translate(7%, -5%); }
+    100% { transform: rotate(360deg) translate(0, 0); }
+}
+
+/* Píldora grande que sale de la esquina: azul con naranja y rojo */
+.liquido-grande {
+    top: -14cqw;
+    left: 6cqw;
+    width: 58cqw;
+    height: 140cqw;
+    border-radius: 29cqw;
+    background: var(--azul);
+    transform: rotate(-45deg);
+}
+
+.liquido-grande::before {
+    background:
+        radial-gradient(circle at 20% 25%, var(--naranja) 0, transparent 42%),
+        radial-gradient(circle at 80% 28%, var(--rojo) 0, transparent 34%),
+        radial-gradient(circle at 28% 80%, var(--naranja) 0, transparent 32%),
+        radial-gradient(circle at 76% 80%, var(--azul) 0, transparent 44%);
+    animation-duration: 21s;
+    animation-delay: -4s;
+}
+
+/* Las dos formas verdes no llevan azul adentro, para que se vean verdes */
+.liquido-circulo,
+.liquido-pastilla {
+    background: var(--verde);
+}
+
+.liquido-circulo {
+    top: -14cqw;
+    left: 60cqw;
+    width: 30cqw;
+    height: 30cqw;
+    border-radius: 50%;
+}
+
+.liquido-circulo::before {
+    background:
+        radial-gradient(circle at 28% 26%, var(--naranja) 0, transparent 24%),
+        radial-gradient(circle at 70% 70%, var(--verde-700) 0, transparent 46%);
+    animation-duration: 14s;
+    animation-delay: -9s;
+}
+
+.liquido-pastilla {
+    bottom: -1cqw;
+    left: -13cqw;
+    width: 18cqw;
+    height: 46cqw;
+    border-radius: 9cqw;
+    transform: rotate(-45deg);
+}
+
+.liquido-pastilla::before {
+    background:
+        radial-gradient(circle at 30% 24%, var(--verde-700) 0, transparent 44%),
+        radial-gradient(circle at 72% 76%, var(--naranja) 0, transparent 22%);
+    animation-duration: 18s;
+    animation-delay: -3s;
+    animation-direction: reverse;
+}
+
+/* Píldora de abajo: naranja con un poco de rojo */
+.liquido-naranja {
+    bottom: -61cqw;
+    left: 62cqw;
+    width: 40cqw;
+    height: 84cqw;
+    border-radius: 20cqw;
+    background: var(--naranja);
+    transform: rotate(-45deg);
+}
+
+.liquido-naranja::before {
+    background:
+        radial-gradient(circle at 30% 30%, var(--rojo) 0, transparent 26%),
+        radial-gradient(circle at 74% 70%, var(--naranja-700) 0, transparent 40%);
+    animation-duration: 24s;
+    animation-delay: -11s;
+}
+
+/* El logo va encima del formulario: sus letras son azules y sobre la forma
+   grande, que también es azul, se perdían. */
+.acceso-logo {
+    display: block;
+    width: 8.5rem;
+    height: auto;
+    margin: 0 auto var(--esp-6);
+}
+
+/* ---------- Mitad del formulario ---------- */
+
+.acceso-formulario {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    /* Se monta sobre la capa clara con sus propias esquinas redondeadas */
-    margin-left: calc(var(--radio-cuerpo) * -1);
-    padding: var(--esp-12) var(--esp-8);
-    border-radius: var(--radio-cuerpo);
-    background: var(--azul-900);
-    color: white;
+    padding: var(--esp-8) clamp(var(--esp-6), 9%, var(--esp-12));
 }
 
+/* El margen automático centra el bloque y empuja "Crear cuenta" hasta abajo */
 .acceso-contenido {
     width: 100%;
     max-width: 22rem;
+    margin: auto;
 }
 
 .acceso-contenido h1 {
-    color: white;
+    font-size: var(--texto-28);
+    text-align: center;
 }
 
 .acceso-indicacion {
     margin-top: var(--esp-2);
-    color: var(--texto-claro);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    text-align: center;
+    text-wrap: balance;
 }
 
 .acceso-aviso {
@@ -85,104 +211,132 @@
     gap: var(--esp-2);
     margin-top: var(--esp-6);
     padding: var(--esp-3) var(--esp-4);
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.06);
+    border-radius: var(--radio-pieza);
+    background: var(--azul-100);
+    color: var(--tinta);
     font-size: var(--texto-14);
     font-weight: 500;
 }
 
 .acceso-aviso .icono {
+    flex: none;
     margin-top: 1px;
-    color: white;
+    color: var(--azul-600);
+}
+
+.acceso-aviso-atencion {
+    background: var(--naranja-100);
 }
 
 .acceso-aviso-atencion .icono {
-    color: var(--naranja-claro);
+    color: var(--naranja-700);
 }
 
-.acceso-formulario {
+.acceso-form {
     display: flex;
     flex-direction: column;
     gap: var(--esp-4);
-    margin-top: var(--esp-8);
+    margin-top: var(--esp-6);
 }
 
-/* Campos sobre fondo oscuro */
-.campo-oscuro .campo-etiqueta {
-    color: white;
+.acceso-campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
 }
 
-.campo-oscuro input {
-    height: 2.75rem;
-    border-color: rgb(255 255 255 / 0.2);
-    border-radius: 12px;
-    background: var(--campo-oscuro);
-    color: white;
-    caret-color: var(--naranja-claro);
+.acceso-etiqueta {
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-weight: 600;
 }
 
-.campo-oscuro input:hover:not(:disabled) {
-    border-color: rgb(255 255 255 / 0.4);
+.acceso-ayuda {
+    color: var(--tinta-suave);
+    font-size: var(--texto-12);
 }
 
-.campo-oscuro input:focus-visible {
-    border-color: var(--naranja-claro);
-    outline: 2px solid var(--naranja-claro);
-    outline-offset: 2px;
+/* Campo en pastilla: icono a la izquierda y la caja de texto sin borde propio */
+.acceso-pastilla {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    height: 2.875rem;
+    padding: 0 var(--esp-3);
+    border: 1px solid transparent;
+    border-radius: var(--radio-pieza);
+    background: var(--azul-050);
+    transition:
+        background-color var(--dur-clic) ease,
+        border-color var(--dur-clic) ease,
+        box-shadow var(--dur-clic) ease;
 }
 
-.campo-oscuro input[aria-invalid='true'] {
-    border-color: var(--rojo-claro);
+.acceso-pastilla:hover {
+    background: var(--azul-100);
 }
 
-/* El autocompletado del navegador no debe pintar el campo de amarillo o celeste */
-.campo-oscuro input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 100px var(--campo-oscuro) inset;
-    -webkit-text-fill-color: white;
-    caret-color: var(--naranja-claro);
+.acceso-pastilla:focus-within {
+    border-color: var(--azul-600);
+    background: var(--superficie);
+    box-shadow: 0 0 0 2px var(--azul-600);
 }
 
-.campo-oscuro input::selection {
-    background: rgb(255 255 255 / 0.25);
-    color: white;
+.acceso-pastilla-icono {
+    flex: none;
+    color: var(--azul-600);
 }
 
-/* Contraseña con botón para mostrarla */
-.campo-clave {
-    position: relative;
+.acceso-pastilla input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinta);
+    font-size: var(--texto-15);
 }
 
-.campo-clave input {
-    padding-right: 3rem;
+.acceso-pastilla input:hover,
+.acceso-pastilla input:focus-visible {
+    border: 0;
+    outline: none;
 }
 
-.campo-clave-ver {
-    position: absolute;
-    top: 50%;
-    right: 4px;
+/* El autocompletado del navegador no debe pintar el campo de amarillo */
+.acceso-pastilla input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px var(--azul-050) inset;
+    -webkit-text-fill-color: var(--tinta);
+}
+
+.acceso-pastilla[data-error] {
+    border-color: var(--rojo-600);
+    background: var(--rojo-100);
+    /* Sacudida corta al volver del servidor con el error, una sola vez */
+    animation: campo-sacude 200ms var(--curva-salida) 1;
+}
+
+.acceso-ver-clave {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
     padding: 0;
     border: 0;
     border-radius: var(--radio-control);
     background: transparent;
-    color: var(--texto-claro);
+    color: var(--tinta-suave);
     cursor: pointer;
-    transform: translateY(-50%);
-    transition: background-color var(--dur-clic) ease, color var(--dur-clic) ease;
+    transition:
+        background-color var(--dur-clic) ease,
+        color var(--dur-clic) ease;
 }
 
-.campo-clave-ver:hover {
-    background: rgb(255 255 255 / 0.1);
-    color: white;
-}
-
-.campo-clave-ver:focus-visible {
-    outline: 2px solid var(--naranja-claro);
-    outline-offset: 0;
+.acceso-ver-clave:hover {
+    background: var(--azul-100);
+    color: var(--azul-600);
 }
 
 /* Error genérico debajo de los campos */
@@ -190,42 +344,72 @@
     display: flex;
     align-items: flex-start;
     gap: var(--esp-2);
-    color: var(--rojo-claro);
+    color: var(--rojo-600);
     font-size: var(--texto-14);
     font-weight: 500;
 }
 
 .acceso-error .icono {
+    flex: none;
     margin-top: 1px;
 }
 
-/* Botón: el único lugar donde un botón usa el naranja de la marca */
+/* ---------- Botón naranja con color líquido ---------- */
+
 .boton-acceso {
-    height: 2.75rem;
+    height: 2.875rem;
     margin-top: var(--esp-2);
-    background: var(--naranja-500);
+    border-radius: 999px;
+    background: var(--naranja);
     color: var(--tinta);
+    font-size: var(--texto-15);
 }
 
 .boton-acceso:hover {
-    background: color-mix(in srgb, var(--naranja-500) 92%, black);
+    background: color-mix(in srgb, var(--naranja) 92%, black);
 }
 
 .boton-acceso:focus-visible {
-    outline-color: var(--naranja-claro);
+    outline: 2px solid var(--azul-600);
+    outline-offset: 2px;
 }
 
-/* Deshabilitado durante la espera del 429: el naranja con opacidad se ve café sobre el azul */
+/* Deshabilitado durante la espera del 429: el naranja con opacidad se ve sucio */
 .boton-acceso:disabled {
     opacity: 1;
-    background: rgb(255 255 255 / 0.12);
-    color: var(--texto-claro);
+    background: var(--gris-100);
+    color: var(--tinta-suave);
+}
+
+.boton-acceso:disabled .boton-manchas {
+    display: none;
+}
+
+/* Manchas de rojo y un brillo blanco que se desplazan dentro del naranja */
+.boton-manchas {
+    position: absolute;
+    z-index: -2;
+    inset: -40% -20%;
+    background:
+        radial-gradient(circle at 20% 40%, rgb(255 255 255 / 0.18) 0, transparent 28%),
+        radial-gradient(circle at 55% 70%, color-mix(in srgb, var(--rojo) 50%, transparent) 0, transparent 32%),
+        radial-gradient(circle at 85% 35%, rgb(255 255 255 / 0.12) 0, transparent 26%),
+        radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--rojo) 35%, transparent) 0, transparent 24%);
+    animation: acceso-correr 9s ease-in-out infinite alternate;
+    will-change: transform;
+    pointer-events: none;
+}
+
+@keyframes acceso-correr {
+    0% { transform: translateX(-12%) rotate(0deg); }
+    50% { transform: translateX(6%) rotate(4deg); }
+    100% { transform: translateX(12%) rotate(-3deg); }
 }
 
 .acceso-espera {
     min-height: 1.3em;
     margin-top: calc(var(--esp-2) * -1);
-    color: var(--texto-claro);
+    color: var(--tinta-suave);
     font-size: var(--texto-14);
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -235,13 +419,64 @@
     display: none;
 }
 
-/* A 1024 px la capa de la marca se angosta un poco */
-@media (max-width: 72rem) {
-    .acceso {
-        grid-template-columns: 1fr 1fr;
+/* ---------- Enlaces ---------- */
+
+.acceso-enlace {
+    color: var(--azul-600);
+    font-size: var(--texto-14);
+    text-align: center;
+}
+
+.acceso-registro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-1);
+    margin-top: var(--esp-6);
+    color: var(--tinta-suave);
+    font-size: var(--texto-14);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.acceso-registro:hover {
+    color: var(--azul-600);
+    text-decoration: underline;
+}
+
+/* ---------- Pausa y movimiento reducido ---------- */
+
+/* Con la pestaña oculta o mientras se envía el formulario, el color se queda quieto */
+.pagina-invitado[data-quieto] .liquido::before,
+.pagina-invitado[data-quieto] .boton-manchas {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acceso-tarjeta,
+    .liquido::before,
+    .boton-manchas,
+    .acceso-pastilla[data-error] {
+        animation: none;
+    }
+}
+
+/* ---------- Anchos menores ---------- */
+
+@media (max-width: 64rem) {
+    .acceso-tarjeta {
+        grid-template-columns: 42fr 58fr;
+    }
+}
+
+/* Por debajo de la medida de trabajo la mitad decorativa pasa a ser una banda arriba */
+@media (max-width: 48rem) {
+    .acceso-tarjeta {
+        grid-template-columns: 1fr;
+        min-height: 0;
     }
 
-    .acceso-negocio {
-        left: var(--esp-6);
+    .acceso-deco {
+        height: 9rem;
     }
 }

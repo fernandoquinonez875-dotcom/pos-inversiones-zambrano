@@ -13,7 +13,7 @@
                 <th scope="col" class="col-flexible">Nombre</th>
                 <th scope="col">Categoría</th>
                 <th scope="col">Unidad</th>
-                <th scope="col" class="num">Precio de venta</th>
+                <th scope="col" class="num">Precio venta</th>
                 <th scope="col" class="num">Existencia</th>
                 <th scope="col">Estado</th>
                 <th scope="col" class="col-acciones"><span class="solo-lector">Acciones</span></th>

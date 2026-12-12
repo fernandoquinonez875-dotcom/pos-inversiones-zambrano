@@ -7,11 +7,11 @@
         <h1>Editar compra {{ $compra->numero_documento }}</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('compras.update', $compra->id) }}" id="form-compra" novalidate>
             @csrf
             @method('PUT')
             @include('compras._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

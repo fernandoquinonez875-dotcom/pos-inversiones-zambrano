@@ -1,3 +1,30 @@
+/* Entrada del resumen: los bloques aparecen con 40 ms de diferencia, solo al cargar.
+   Solo transform y opacity, así que no mueve el diseño ni genera salto. */
+.inicio-resumen > *,
+.inicio-pendientes,
+.inicio-facturas {
+    animation: inicio-entra 220ms var(--curva-salida) both;
+}
+
+.inicio-resumen > *:nth-child(2) { animation-delay: 40ms; }
+.inicio-pendientes { animation-delay: 80ms; }
+.inicio-facturas { animation-delay: 120ms; }
+
+@keyframes inicio-entra {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-resumen > *,
+    .inicio-pendientes,
+    .inicio-facturas {
+        animation: none;
+    }
+}
+
 /* Inicio: ventas del día, caja y accesos a lo que necesita revisión. */
 .inicio-ventas {
     display: grid;

@@ -45,6 +45,4 @@
             </li>
         </ol>
     </nav>
-@else
-    <span></span>
 @endif

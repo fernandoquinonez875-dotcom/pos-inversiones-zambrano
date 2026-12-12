@@ -11,7 +11,7 @@
         <h1>Editar factura {{ $factura->numero_factura }}</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <p class="nota-obligatorios">
             Solo se corrige el cliente y el método de pago. Si los productos o cantidades están mal, anula la factura y emite una nueva.
         </p>
@@ -50,5 +50,5 @@
                 <x-boton tipo="submit">Guardar cambios</x-boton>
             </div>
         </form>
-    </x-panel>
+    </div>
 @endsection

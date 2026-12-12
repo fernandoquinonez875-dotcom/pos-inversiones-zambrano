@@ -1,4 +1,5 @@
-{{-- Tabla de listado dentro de su zona de desplazamiento. El encabezado queda fijo al bajar.
+{{-- Tabla de listado. Crece con su contenido; solo si no cabe a lo ancho se desplaza de lado,
+     y por eso lleva tabindex para poder moverla con el teclado.
      "etiqueta" describe la tabla para lectores de pantalla (por ejemplo "Lista de productos"). --}}
 @props(['etiqueta'])
 

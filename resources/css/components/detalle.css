@@ -68,14 +68,16 @@
     gap: var(--esp-6);
     min-width: 0;
     padding: var(--esp-6);
-    border: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+    border: 1px solid var(--borde-azul);
     border-radius: var(--radio-panel);
-    background: color-mix(in srgb, var(--azul-600) 6%, white);
+    background: var(--superficie-azul);
+    /* Sobre el tinte, el texto secundario necesita ser más oscuro */
+    --tinta-suave: var(--tinta-suave-azul);
 }
 
 .cifra + .cifra {
     padding-top: var(--esp-6);
-    border-top: 1px solid color-mix(in srgb, var(--azul-600) 14%, white);
+    border-top: 1px solid var(--borde-azul);
 }
 
 .cifra-etiqueta {

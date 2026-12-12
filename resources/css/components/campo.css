@@ -1,4 +1,4 @@
-/* Campo de formulario: etiqueta visible arriba, control, ayuda y error debajo. */
+    /* Campo de formulario: etiqueta visible arriba, control, ayuda y error debajo. */
 
 .campo {
     display: flex;
@@ -45,6 +45,20 @@
 
 .campo[data-error] :is(input, select, textarea) {
     border-color: var(--rojo-600);
+    /* Sacudida corta al volver del servidor con el error, una sola vez */
+    animation: campo-sacude 200ms var(--curva-salida) 1;
+}
+
+@keyframes campo-sacude {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .campo[data-error] :is(input, select, textarea) {
+        animation: none;
+    }
 }
 
 .campo[data-error] :is(input, select, textarea):focus-visible {
@@ -63,6 +77,12 @@
     cursor: pointer;
 }
 
+/* Formulario largo: no va dentro de una tarjeta. Los grupos se apoyan sobre el cuerpo
+   con su título, y lo blanco son los controles. Ancho cómodo para leer de una pasada. */
+.formulario {
+    max-width: 70rem;
+}
+
 /* Grupo de campos relacionados: título a la izquierda y campos a la derecha */
 .grupo-campos {
     display: grid;
@@ -76,9 +96,9 @@
 
 /* Entre grupos, una línea fina y aire */
 .grupo-campos + .grupo-campos {
-    margin-top: var(--esp-6);
-    padding-top: var(--esp-6);
-    border-top: 1px solid var(--borde);
+    margin-top: var(--esp-8);
+    padding-top: var(--esp-8);
+    border-top: 1px solid var(--borde-azul);
 }
 
 /* Con float la leyenda se comporta como un elemento normal y entra en la rejilla */
@@ -173,15 +193,21 @@
     align-self: flex-start;
 }
 
-/* Barra final del formulario: Cancelar y Guardar a la derecha */
+/* Barra final del formulario: bloque de acción en pieza propia, del ancho de sus botones */
 .formulario-acciones {
+    width: fit-content;
+    margin-left: auto;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: var(--esp-2);
-    margin-top: var(--esp-6);
-    padding-top: var(--esp-6);
-    border-top: 1px solid var(--borde);
+    margin-top: var(--esp-8);
+    padding: var(--esp-3) var(--esp-4);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+    background: var(--superficie);
+    box-shadow: var(--sombra-alta);
 }
 
 .nota-obligatorios {

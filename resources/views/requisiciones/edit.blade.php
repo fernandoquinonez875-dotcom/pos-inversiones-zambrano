@@ -7,11 +7,11 @@
         <h1>Editar requisición {{ $requisicion->numero_requisicion }}</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('requisiciones.update', $requisicion->id) }}" id="form-requisicion" novalidate>
             @csrf
             @method('PUT')
             @include('requisiciones._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

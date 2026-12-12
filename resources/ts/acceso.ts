@@ -1,5 +1,5 @@
-// Pantalla de acceso: mostrar u ocultar la contraseña y, después de demasiados intentos,
-// mantener el botón deshabilitado con una cuenta regresiva.
+// Pantalla de acceso: mostrar u ocultar la contraseña, pausar el color de las formas
+// y, después de demasiados intentos, mantener el botón deshabilitado con una cuenta regresiva.
 
 import { cambiarEstado } from './boton';
 
@@ -26,6 +26,39 @@ document.querySelectorAll<HTMLButtonElement>('[data-ver-clave]').forEach((boton)
         campo.setSelectionRange(fin, fin);
     });
 });
+
+// ---------- Foco en el primer campo con error ----------
+
+// Al volver del servidor con un 422, el cursor se pone donde está el problema.
+const primerError = document.querySelector<HTMLInputElement>('.acceso-pastilla[data-error] input');
+if (primerError) primerError.focus();
+
+// ---------- Pausar el color de las formas ----------
+
+// El color se mueve solo mientras la pantalla se está viendo y no se está enviando nada.
+// Con la pestaña oculta no se ve, y gastar trabajo del navegador ahí no tiene sentido.
+const cuerpo = document.querySelector<HTMLElement>('.pagina-invitado');
+
+if (cuerpo) {
+    let enviando = false;
+
+    const revisar = (): void => {
+        cuerpo.toggleAttribute('data-quieto', enviando || document.hidden);
+    };
+
+    document.addEventListener('visibilitychange', revisar);
+    document.addEventListener('submit', () => {
+        enviando = true;
+        revisar();
+    });
+    // Si el navegador vuelve atrás, la página se reutiliza y el color debe seguir
+    window.addEventListener('pageshow', () => {
+        enviando = false;
+        revisar();
+    });
+
+    revisar();
+}
 
 // ---------- Espera después de demasiados intentos ----------
 

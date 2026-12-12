@@ -4,15 +4,29 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CategoriaController;
 use App\Http\Controllers\Web\CierreCajaController;
 use App\Http\Controllers\Web\CompraController;
+use App\Http\Controllers\Web\ContrasenaController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\ProductoController;
+use App\Http\Controllers\Web\RegistroController;
 use App\Http\Controllers\Web\RequisicionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'mostrarLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+
+    // Crear cuenta: deja una solicitud pendiente, no da acceso
+    Route::get('/registro', [RegistroController::class, 'create'])->name('registro');
+    Route::post('/registro', [RegistroController::class, 'store'])->middleware('throttle:registro')->name('registro.store');
+
+    // Recuperar la contraseña con un enlace de un solo uso
+    Route::get('/olvide-mi-contrasena', [ContrasenaController::class, 'solicitar'])->name('password.request');
+    Route::post('/olvide-mi-contrasena', [ContrasenaController::class, 'enviarEnlace'])
+        ->middleware('throttle:contrasena')->name('password.email');
+    Route::get('/restablecer-contrasena/{token}', [ContrasenaController::class, 'formulario'])->name('password.reset');
+    Route::post('/restablecer-contrasena', [ContrasenaController::class, 'restablecer'])
+        ->middleware('throttle:contrasena')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

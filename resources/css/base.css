@@ -37,7 +37,7 @@ body {
     font-size: var(--texto-15);
     line-height: 1.5;
     color: var(--tinta);
-    background: var(--azul-050);
+    background: var(--marco-fondo);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -138,13 +138,17 @@ input[type='number'] {
     display: none !important;
 }
 
+/* Con movimiento reducido se quita el desplazamiento, no el color: las transiciones
+   siguen, pero solo en las propiedades que no mueven nada de sitio. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+        transition-property:
+            background-color, border-color, color, fill, stroke,
+            opacity, box-shadow, outline-color !important;
     }
 }

@@ -1,22 +1,40 @@
-/* Estructura de pantalla: menú lateral oscuro + cuerpo claro que se monta sobre él. */
+/* Estructura de pantalla: una tarjeta con margen alrededor. Dentro, el menú lateral
+   es la placa de color y el cuerpo claro se monta encima. */
 
 .app {
     display: grid;
     grid-template-columns: var(--ancho-menu) minmax(0, 1fr);
-    min-height: 100vh;
+    min-height: calc(100vh - var(--marco) * 2);
+    margin: var(--marco);
+    border-radius: var(--radio-cuerpo);
+    /* El mismo color con el que termina el degradado del menú, para cuando la página
+       es más alta que la ventana */
     background: var(--azul-900);
+    overflow: clip;
 }
 
 /* ---------- Menú lateral ---------- */
 
+/* Placa de color con degradado vertical. La franja oscura del borde derecho es la
+   sombra del cuerpo cayendo sobre el menú: va en el fondo para que los ítems la tapen. */
 .menu-lateral {
     position: sticky;
-    top: 0;
+    top: var(--marco);
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh - var(--marco) * 2);
+    /* Solo se desplaza a lo alto. A lo ancho se recorta, pero dejando pasar los 2 px
+       que la pestaña activa necesita para meterse en el cuerpo sin costura:
+       sin esto, ese píxel de más saca una barra de desplazamiento horizontal. */
+    overflow-x: clip;
+    overflow-clip-margin: 2px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+        linear-gradient(to left, var(--sombra-cuerpo), transparent 26px),
+        var(--degradado-menu);
     color: var(--texto-claro);
+    view-transition-name: menu;
 }
 
 .menu-marca {
@@ -74,7 +92,7 @@
     margin-left: var(--esp-3);
     padding: 0 var(--esp-3);
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radio-pieza);
     background: transparent;
     color: var(--texto-claro);
     font-size: var(--texto-15);
@@ -90,9 +108,16 @@
     margin-left: auto;
 }
 
-.menu-item:hover {
-    background: rgb(255 255 255 / 0.08);
-    color: white;
+/* En hover el fondo se aclara y el icono avanza un poco */
+@media (hover: hover) and (pointer: fine) {
+    .menu-item:hover {
+        background: rgb(255 255 255 / 0.10);
+        color: white;
+    }
+
+    .menu-item:hover .icono {
+        transform: translateX(2px);
+    }
 }
 
 .menu-item:focus-visible {
@@ -100,13 +125,20 @@
     outline-offset: -2px;
 }
 
-/* Ítem activo: toma el color del cuerpo y se une a él como una pestaña */
+/* Ítem activo: toma el color del cuerpo y se une a él como una pestaña.
+   Se mete 1 px dentro del cuerpo para que no quede una costura al acercar la imagen.
+   Lleva nombre propio para que se deslice al cambiar de pantalla. */
 .menu-item[aria-current='page'] {
-    width: calc(100% - var(--esp-3));
+    width: calc(100% - var(--esp-3) + 1px);
     border-radius: 16px 0 0 16px;
-    background: var(--azul-050);
+    background: var(--fondo-cuerpo);
     color: var(--azul-600);
     font-weight: 600;
+    view-transition-name: nav-pastilla;
+}
+
+.menu-item[aria-current='page']:hover {
+    background: var(--fondo-cuerpo);
 }
 
 .menu-item[aria-current='page']:focus-visible {
@@ -126,36 +158,58 @@
 
 .menu-item[aria-current='page']::before {
     bottom: 100%;
-    background: radial-gradient(circle at 0 0, transparent 15.5px, var(--azul-050) 16px);
+    background: radial-gradient(circle at 0 0, transparent 15.5px, var(--fondo-cuerpo) 16px);
 }
 
 .menu-item[aria-current='page']::after {
     top: 100%;
-    background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--azul-050) 16px);
+    background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--fondo-cuerpo) 16px);
 }
 
 .menu-pie {
     margin-top: auto;
-    padding: var(--esp-4) 0 var(--esp-6);
+    padding: var(--esp-4);
     border-top: 1px solid rgb(255 255 255 / 0.12);
 }
 
+/* Tarjeta de vidrio: blanco translúcido con borde fino sobre el degradado */
 .menu-usuario {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    padding: var(--esp-2);
+    border: 1px solid var(--vidrio-borde);
+    border-radius: var(--radio-pieza);
+    background: var(--vidrio);
+}
+
+.menu-avatar {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+}
+
+.menu-usuario-datos {
     display: grid;
-    padding: 0 var(--esp-6) var(--esp-3);
+    min-width: 0;
     line-height: 1.3;
 }
 
-.menu-usuario strong {
+/* El nombre completo se lee: si no cabe en una línea, pasa a dos */
+.menu-usuario-datos strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     color: white;
     font-size: var(--texto-14);
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
-.menu-usuario span {
+.menu-usuario-datos span {
     overflow: hidden;
     font-size: var(--texto-12);
     text-overflow: ellipsis;
@@ -163,7 +217,30 @@
 }
 
 .menu-pie form {
-    margin: 0;
+    margin-left: auto;
+}
+
+.menu-salir {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio-control);
+    background: transparent;
+    color: var(--texto-claro);
+    cursor: pointer;
+    transition: background-color var(--dur-clic) ease, color var(--dur-clic) ease;
+}
+
+.menu-salir:hover {
+    background: rgb(255 255 255 / 0.14);
+    color: white;
+}
+
+.menu-salir:focus-visible {
+    outline-color: white;
 }
 
 /* ---------- Cuerpo ---------- */
@@ -172,18 +249,21 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 100vh;
-    border-top-left-radius: var(--radio-cuerpo);
-    background: var(--azul-050);
+    border-radius: var(--radio-cuerpo) 0 0 var(--radio-cuerpo);
+    background: var(--fondo-cuerpo);
+    view-transition-name: cuerpo;
 }
 
 .barra-superior {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--esp-4);
-    min-height: 4rem;
-    padding: var(--esp-3) var(--esp-8);
+    padding: var(--esp-4) var(--esp-8) 0;
+}
+
+/* En los listados no hay ruta: el título y el menú ya dicen dónde se está */
+.barra-superior:not(:has(.ruta)) {
+    display: none;
 }
 
 .ruta ol {
@@ -219,31 +299,11 @@
     font-weight: 600;
 }
 
-.barra-usuario {
-    display: flex;
-    align-items: center;
-    gap: var(--esp-2);
-    min-width: 0;
-    font-size: var(--texto-14);
-    font-weight: 500;
-}
-
-.barra-usuario span {
-    overflow: hidden;
-    max-width: 16rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.barra-usuario .icono {
-    color: var(--azul-600);
-}
-
 .contenido {
     flex: 1;
     width: 100%;
     max-width: 100rem;
-    padding: var(--esp-2) var(--esp-8) var(--esp-12);
+    padding: var(--esp-6) var(--esp-8) var(--esp-12);
 }
 
 /* A 1024 px se reduce el margen lateral */
@@ -254,5 +314,76 @@
 
     .contenido {
         padding-inline: var(--esp-6);
+    }
+}
+
+/* ---------- Cambio de pantalla ---------- */
+
+/* El navegador anima el paso de una página a otra: la pestaña del menú se desliza
+   hasta la opción nueva y el cuerpo entra subiendo un poco. Si el navegador no lo
+   soporta, la página cambia de golpe y todo sigue funcionando igual.
+   La regla que lo activa (@view-transition) va en layouts/app.blade.php: vale para
+   todo el documento, y las pantallas sin sesión no deben entrar en la animación. */
+
+/* El menú se queda quieto: solo se mueve la pestaña */
+::view-transition-old(menu),
+::view-transition-new(menu) {
+    animation: none;
+}
+
+/* La pastilla se desliza hasta la opción nueva. El texto de la anterior se va
+   enseguida y el nuevo entra al final, para que no se vean los dos encima. */
+::view-transition-group(nav-pastilla) {
+    animation-duration: var(--dur-pantalla);
+    animation-timing-function: var(--curva-movimiento);
+}
+
+::view-transition-old(nav-pastilla) {
+    animation: pastilla-sale 70ms linear both;
+}
+
+::view-transition-new(nav-pastilla) {
+    animation: pastilla-entra 110ms linear 90ms both;
+}
+
+::view-transition-old(cuerpo) {
+    animation: cuerpo-sale 100ms var(--curva-salida) both;
+}
+
+::view-transition-new(cuerpo) {
+    animation: cuerpo-entra var(--dur-pantalla) var(--curva-salida) both;
+}
+
+@keyframes cuerpo-entra {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes cuerpo-sale {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pastilla-sale {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pastilla-entra {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Con movimiento reducido la pantalla cambia sin animación */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0.01ms;
     }
 }

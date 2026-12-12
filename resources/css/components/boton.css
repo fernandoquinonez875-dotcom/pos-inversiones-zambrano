@@ -20,11 +20,21 @@
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
+    box-shadow: var(--sombra-1);
     transition:
         background-color var(--dur-clic) ease,
         border-color var(--dur-clic) ease,
         color var(--dur-clic) ease,
+        box-shadow var(--dur-clic) ease,
         transform var(--dur-clic) var(--curva-salida);
+}
+
+/* Al pasar el mouse sube 1 px y la sombra se abre; al presionar se hunde */
+@media (hover: hover) and (pointer: fine) {
+    .boton:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--sombra-boton-hover);
+    }
 }
 
 .boton:hover {
@@ -33,6 +43,7 @@
 
 .boton:active {
     transform: scale(0.97);
+    box-shadow: var(--sombra-1);
 }
 
 /* Variantes */
@@ -50,10 +61,14 @@
 .boton-fantasma {
     background: transparent;
     color: var(--azul-600);
+    box-shadow: none;
 }
 
+/* La fantasma no tiene cuerpo, así que no sube ni proyecta sombra */
 .boton-fantasma:hover {
     background: var(--azul-100);
+    transform: none;
+    box-shadow: none;
 }
 
 .boton-peligro {
@@ -223,6 +238,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .boton:hover,
     .boton:active,
     .boton-icono:active {
         transform: none;

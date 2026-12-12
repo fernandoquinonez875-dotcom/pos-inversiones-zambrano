@@ -88,6 +88,11 @@
                 <div class="cifra">
                     <p class="cifra-etiqueta">Efectivo contado</p>
                     <p @class(['cifra-valor', 'num', 'cifra-larga' => abs((float) $cierre->efectivo_contado) >= 1000000])><x-dinero :valor="$cierre->efectivo_contado" /></p>
+                    {{-- La línea marca lo esperado: a la izquierda falta, a la derecha sobra --}}
+                    <x-barra :valor="$cierre->efectivo_contado" :maximo="$cierre->efectivo_esperado"
+                             :marca="$cierre->efectivo_esperado"
+                             :tono="['cuadrado' => 'verde', 'sobrante' => 'naranja', 'faltante' => 'rojo'][$cierre->tipo_diferencia] ?? 'azul'" />
+                    <p class="cifra-nota">El esperado es <x-dinero :valor="$cierre->efectivo_esperado" />.</p>
                 </div>
                 <div class="cifra">
                     <p class="cifra-etiqueta">Diferencia</p>

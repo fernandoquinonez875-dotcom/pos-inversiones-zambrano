@@ -119,13 +119,45 @@ DB_PASSWORD=
 
 El idioma (`APP_LOCALE=es`) y la zona horaria (`America/Tegucigalpa`) ya vienen configurados. El archivo `.env` no se sube al repositorio; `.env.example` no contiene contraseñas ni llaves.
 
+### Correo
+
+El sistema envía un solo correo: el enlace para restablecer la contraseña. De fábrica viene así:
+
+```env
+MAIL_MAILER=log
+```
+
+Con `log` no se envía nada: el correo se escribe completo en `storage/logs/laravel.log`, que es lo que hace falta para probar en una computadora local. Para enviar de verdad, se cambia por los datos del servidor de correo:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.tuproveedor.com
+MAIL_PORT=587
+MAIL_USERNAME=tu-usuario
+MAIL_PASSWORD=tu-contraseña
+MAIL_SCHEME=tls
+MAIL_FROM_ADDRESS="no-responder@tudominio.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+También hay que poner `APP_URL` con la dirección real del sitio, porque de ahí sale el enlace del correo.
+
 ## Credenciales de demostración
 
-| Usuario | Contraseña | Correo |
-|---|---|---|
-| `admin` | `12345678` | admin@zambrano.com |
+| Usuario | Contraseña | Correo | Estado |
+|---|---|---|---|
+| `admin` | `12345678` | admin@zambrano.com | activo |
+| `mayala` | `12345678` | marlon.ayala@zambrano.com | pendiente |
 
-Las crea el seeder `UsuarioApiSeeder`. Sirven para entrar al sistema web y para pedir un token de la API.
+Las crea el seeder `UsuarioApiSeeder`. Con `admin` se entra al sistema web y se pide un token de la API.
+
+`mayala` es una solicitud de cuenta sin aprobar: **no puede entrar** ni por la web ni por la API, y recibe el mismo mensaje que una contraseña equivocada. Sirve para ver cómo se comporta una cuenta pendiente.
+
+## Entrar, crear cuenta y recuperar la contraseña
+
+- **Entrar:** usuario y contraseña. Solo pasan las cuentas con estado `activo`.
+- **Crear cuenta** (`/registro`): deja una **solicitud**, no da acceso. El usuario queda en estado `pendiente` hasta que alguien lo apruebe desde dentro del sistema. Esto evita que cualquiera que llegue a la dirección del sitio se cree una cuenta y entre a ventas e inventario.
+- **Recuperar la contraseña** (`/olvide-mi-contrasena`): se pide el correo y la respuesta es siempre la misma, exista o no, para no decir quién tiene cuenta. Si existe y está activa, llega un enlace de un solo uso que vence en 60 minutos (`config/auth.php`).
 
 ## Datos de demostración
 

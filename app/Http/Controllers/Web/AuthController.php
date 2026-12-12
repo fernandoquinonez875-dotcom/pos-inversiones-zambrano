@@ -19,7 +19,15 @@ class AuthController extends Controller
     {
         $datos = $request->validated();
 
-        if (! Auth::attempt(['username' => $datos['username'], 'password' => $datos['password']])) {
+        // El estado va en las credenciales: una solicitud pendiente no entra,
+        // y recibe el mismo mensaje que una contraseña mala.
+        $credenciales = [
+            'username' => $datos['username'],
+            'password' => $datos['password'],
+            'estado' => 'activo',
+        ];
+
+        if (! Auth::attempt($credenciales)) {
             return back()
                 ->withInput($request->only('username'))
                 ->withErrors(['username' => 'Credenciales incorrectas.']);

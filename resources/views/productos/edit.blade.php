@@ -7,13 +7,13 @@
         <h1>Editar producto</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('productos.update', $producto->id) }}" id="form-producto" novalidate>
             @csrf
             @method('PUT')
             @include('productos._form')
         </form>
-    </x-panel>
+    </div>
 
     @include('productos._categoria_nueva')
 @endsection

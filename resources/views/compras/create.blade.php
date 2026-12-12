@@ -7,10 +7,10 @@
         <h1>Nueva compra</h1>
     </div>
 
-    <x-panel>
+    <div class="formulario">
         <form method="POST" action="{{ route('compras.store') }}" id="form-compra" novalidate>
             @csrf
             @include('compras._form')
         </form>
-    </x-panel>
+    </div>
 @endsection

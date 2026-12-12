@@ -74,6 +74,12 @@
                     <x-cantidad :valor="$producto->existencia_actual" />
                     <span class="cifra-unidad">{{ $unidadDe($producto->existencia_actual) }}</span>
                 </p>
+                @if ($producto->existencia_minima > 0)
+                    {{-- La línea marca el mínimo: se ve de un vistazo qué tan lejos está la existencia --}}
+                    <x-barra :valor="$producto->existencia_actual" :maximo="$producto->existencia_minima * 2"
+                             :marca="$producto->existencia_minima"
+                             :tono="$producto->existencia_baja ? 'naranja' : 'azul'" />
+                @endif
                 @if ($producto->existencia_baja)
                     <p class="cifra-nota">
                         <x-badge estado="baja" texto="Existencia baja" />

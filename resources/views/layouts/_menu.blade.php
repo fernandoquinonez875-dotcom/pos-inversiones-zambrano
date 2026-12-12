@@ -38,15 +38,17 @@
 
     <div class="menu-pie">
         <div class="menu-usuario">
-            <strong>{{ auth()->user()->name }}</strong>
-            <span>{{ auth()->user()->username }}</span>
+            <img class="menu-avatar" src="{{ asset('img/avatar-administradora.svg') }}" width="32" height="32" alt="">
+            <span class="menu-usuario-datos">
+                <strong>{{ auth()->user()->name }}</strong>
+                <span class="recortar">{{ auth()->user()->username }}</span>
+            </span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="menu-salir" aria-label="Cerrar sesión" data-tooltip="Cerrar sesión">
+                    <x-icono nombre="salir" :tamano="18" />
+                </button>
+            </form>
         </div>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="menu-item">
-                <x-icono nombre="salir" />
-                <span>Cerrar sesión</span>
-            </button>
-        </form>
     </div>
 </aside>
