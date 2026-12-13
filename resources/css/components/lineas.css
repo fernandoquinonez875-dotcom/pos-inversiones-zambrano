@@ -149,3 +149,57 @@
     color: var(--tinta-suave);
     font-size: var(--texto-14);
 }
+
+/* Compras: la unidad va debajo para dejar visibles todos los dígitos de la cantidad. */
+.lineas-compra .col-cantidad {
+    width: 9.5rem;
+    min-width: 9.5rem;
+}
+
+.lineas-compra .col-precio {
+    width: 11.5rem;
+    min-width: 11.5rem;
+}
+
+.lineas-compra .control-sufijo > input {
+    padding-right: var(--esp-3);
+}
+
+.lineas-compra .control-sufijo > .sufijo {
+    position: static;
+    display: block;
+    min-height: 1.25rem;
+    margin-top: var(--esp-1);
+    text-align: right;
+    transform: none;
+}
+
+/* El total queda fuera de las columnas: una cifra larga no ensancha el editor. */
+.lineas-resumen {
+    margin-inline: calc(var(--esp-6) * -1);
+    padding: var(--esp-4) var(--esp-6);
+    border-top: 1px solid var(--borde);
+    background: var(--azul-050);
+}
+
+.lineas-resumen dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--esp-2) var(--esp-6);
+    margin: 0;
+    text-align: right;
+}
+
+.lineas-resumen dt {
+    font-weight: 600;
+}
+
+.lineas-resumen dd {
+    margin: 0;
+    font-size: var(--texto-22);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}

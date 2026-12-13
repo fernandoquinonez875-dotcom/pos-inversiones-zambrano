@@ -78,6 +78,14 @@ function prepararLineas(raiz: HTMLElement): void {
         if (unidad) unidad.textContent = productoDe(fila)?.selectedOptions[0]?.dataset.unidad ?? '';
     };
 
+    // El nombre completo del producto se puede consultar con el mouse o con el teclado.
+    const describirProducto = (fila: Element): void => {
+        const lista = productoDe(fila);
+        if (!lista?.hasAttribute('data-producto-ayuda')) return;
+        if (lista.value) lista.dataset.tooltip = lista.selectedOptions[0]?.textContent?.trim() ?? '';
+        else delete lista.dataset.tooltip;
+    };
+
     // Se sugiere el último costo del producto, salvo que la persona ya haya escrito otro
     const sugerirCosto = (fila: Element): void => {
         const precio = fila.querySelector<HTMLInputElement>('input[data-precio]');
@@ -124,6 +132,7 @@ function prepararLineas(raiz: HTMLElement): void {
         const fila = objetivo.closest('[data-linea]');
         if (fila && objetivo.matches('select[data-producto]')) {
             mostrarUnidad(fila);
+            describirProducto(fila);
             sugerirCosto(fila);
             marcarElegidos();
         }

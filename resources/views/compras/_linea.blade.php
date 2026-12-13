@@ -10,7 +10,8 @@
 <tr data-linea>
     <td class="col-flexible">
         <x-campo etiqueta="Producto" :etiquetaOculta="true" nombre="detalles[{{ $i }}][producto_id]" id="detalle-{{ $i }}-producto">
-            <select id="detalle-{{ $i }}-producto" name="detalles[{{ $i }}][producto_id]" required data-producto>
+            <select id="detalle-{{ $i }}-producto" name="detalles[{{ $i }}][producto_id]" required data-producto
+                    data-producto-ayuda @if ($elegido) data-tooltip="{{ $elegido->nombre }} — {{ $elegido->codigo }}" @endif>
                 <option value="">Elige un producto</option>
                 @foreach ($productos as $producto)
                     <option value="{{ $producto->id }}" data-unidad="{{ $plural[$producto->unidad_medida] ?? $producto->unidad_medida }}"

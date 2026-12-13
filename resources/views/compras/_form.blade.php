@@ -43,7 +43,7 @@
     </x-campo>
 </x-grupo-campos>
 
-<x-lineas titulo="Productos" :siguiente="$siguiente" :error="$errors->first('detalles')"
+<x-lineas titulo="Productos" class="lineas-compra" :siguiente="$siguiente" :error="$errors->first('detalles')"
           descripcion="Al escoger un producto se sugiere su último costo. La existencia sube cuando la compra se marca como recibida.">
     <x-slot:encabezado>
         <th scope="col" class="col-flexible">Producto</th>
@@ -60,16 +60,15 @@
         @include('compras._linea', ['i' => '__I__', 'linea' => []])
     </x-slot:plantilla>
 
-    <x-slot:pie>
-        <tr>
-            <th scope="row" colspan="3" class="num">
+    <x-slot:resumen>
+        <dl>
+            <dt>
                 Total
                 <span class="lineas-total-nota">El definitivo lo calcula el sistema al guardar.</span>
-            </th>
-            <td class="num lineas-total"><span data-total><x-dinero :valor="$total" /></span></td>
-            <td></td>
-        </tr>
-    </x-slot:pie>
+            </dt>
+            <dd class="num lineas-total" data-total><x-dinero :valor="$total" /></dd>
+        </dl>
+    </x-slot:resumen>
 </x-lineas>
 
 <div class="formulario-acciones">
