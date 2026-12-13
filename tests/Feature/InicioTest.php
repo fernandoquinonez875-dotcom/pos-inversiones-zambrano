@@ -77,6 +77,69 @@ class InicioTest extends TestCase
         $this->assertSame(140.60, $ventas['total']);
     }
 
+    public function test_grafica_suma_solo_facturas_emitidas_de_los_ultimos_siete_dias(): void
+    {
+        $this->factura(['fecha' => '2026-12-06 09:00:00', 'total' => 100.50]);
+        $this->factura(['fecha' => '2026-12-12 23:59:59', 'total' => 25.25]);
+        $this->factura(['fecha' => '2026-12-12 10:00:00', 'total' => 900, 'estado' => 'anulada']);
+        $this->factura(['fecha' => '2026-12-05 23:59:59', 'total' => 500]);
+
+        $dias = app(InicioQuery::class)->resumen()['ventasSemana'];
+
+        $this->assertCount(7, $dias);
+        $this->assertSame('2026-12-06', $dias[0]['fecha']);
+        $this->assertSame(100.50, $dias[0]['total']);
+        $this->assertSame('2026-12-12', $dias[6]['fecha']);
+        $this->assertSame(25.25, $dias[6]['total']);
+        $this->assertTrue($dias[6]['esHoy']);
+    }
+
+    public function test_dona_muestra_hoy_por_defecto_y_respeta_el_mes_seleccionado(): void
+    {
+        $this->factura(['fecha' => '2026-12-11 10:00:00', 'total' => 100, 'metodo_pago' => 'efectivo']);
+        $this->factura(['fecha' => '2026-12-12 10:00:00', 'total' => 25, 'metodo_pago' => 'transferencia']);
+        $this->factura(['fecha' => '2026-11-30 23:59:59', 'total' => 40, 'metodo_pago' => 'transferencia']);
+        $this->factura(['fecha' => '2026-12-12 11:00:00', 'total' => 900, 'estado' => 'anulada']);
+
+        $consulta = app(InicioQuery::class);
+        $hoy = $consulta->resumen()['pagos'];
+        $mes = $consulta->resumen('2026-12')['pagos'];
+
+        $this->assertSame(['efectivo' => 0.0, 'transferencia' => 25.0, 'total' => 25.0, 'facturas' => 1], $hoy);
+        $this->assertSame(['efectivo' => 100.0, 'transferencia' => 25.0, 'total' => 125.0, 'facturas' => 2], $mes);
+    }
+
+    public function test_selector_del_mes_valida_el_formato_y_la_vista_muestra_estado_vacio(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertViewHas('ventasSemana', fn ($dias) => count($dias) === 7 && collect($dias)->sum('total') === 0.0)
+            ->assertViewHas('pagos', fn ($pagos) => $pagos['total'] === 0.0)
+            ->assertViewHas('productosAgotandose', fn ($productos) => $productos->isEmpty())
+            ->assertSee('No hay ventas emitidas en los últimos 7 días')
+            ->assertSee('Todavía no hay facturas');
+
+        $this->get('/?mes=2026-13')->assertRedirect('/')->assertSessionHasErrors('mes');
+        $this->get('/?mes=2026-12')->assertOk()->assertViewHas('mesPagos', '2026-12');
+    }
+
+    public function test_productos_por_agotarse_tiene_limite_y_orden_por_existencia(): void
+    {
+        $categoria = Categoria::create(['nombre' => 'Despensa']);
+        foreach ([4, 0, 3, 1, 2, 0] as $indice => $existencia) {
+            Producto::create([
+                'codigo' => 'BAJO-'.$indice, 'nombre' => 'Producto '.$indice, 'categoria_id' => $categoria->id,
+                'unidad_medida' => 'unidad', 'precio_costo' => 1, 'precio_venta' => 2,
+                'existencia_actual' => $existencia, 'existencia_minima' => 5, 'estado' => 'activo',
+            ]);
+        }
+
+        $productos = app(InicioQuery::class)->resumen()['productosAgotandose'];
+
+        $this->assertCount(5, $productos);
+        $this->assertSame(['Producto 1', 'Producto 5', 'Producto 3', 'Producto 4', 'Producto 2'], $productos->pluck('nombre')->all());
+    }
+
     public function test_contadores_respetan_minimos_estados_y_papelera(): void
     {
         $categoria = Categoria::create(['nombre' => 'Granos']);

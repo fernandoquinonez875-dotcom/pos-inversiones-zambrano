@@ -18,6 +18,7 @@
         'faltante' => 'peligro',
         'sobrante' => 'atencion',
         'baja' => 'atencion',
+        'agotado' => 'peligro',
     ];
     $color = $colores[$estado] ?? 'neutro';
 @endphp

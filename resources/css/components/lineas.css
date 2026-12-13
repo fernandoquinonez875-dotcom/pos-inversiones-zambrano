@@ -165,6 +165,15 @@
     padding-right: var(--esp-3);
 }
 
+.lineas-requisicion .control-sufijo > input {
+    padding-right: 4.5rem;
+}
+
+.lineas-requisicion .col-cantidad {
+    width: 14rem;
+    min-width: 14rem;
+}
+
 .lineas-compra .control-sufijo > .sufijo {
     position: static;
     display: block;

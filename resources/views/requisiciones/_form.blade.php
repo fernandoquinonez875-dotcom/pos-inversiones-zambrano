@@ -39,7 +39,7 @@
     </x-campo>
 </x-grupo-campos>
 
-<x-lineas titulo="Productos que se piden a la bodega" :siguiente="$siguiente" :error="$errors->first('detalles')"
+<x-lineas class="lineas-requisicion" titulo="Productos que se piden a la bodega" :siguiente="$siguiente" :error="$errors->first('detalles')"
           descripcion="La cantidad recibida se anota cuando llega el pedido; puede ser menor a la solicitada.">
     <x-slot:encabezado>
         <th scope="col" class="col-flexible">Producto</th>

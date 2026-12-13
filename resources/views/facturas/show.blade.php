@@ -15,10 +15,10 @@
             <x-badge :estado="$factura->estado" />
         </div>
 
-        <div class="acciones">
-            <x-boton :href="route('facturas.index')" variante="secundario">Volver</x-boton>
-            <x-boton :href="route('facturas.create')" variante="secundario">Nueva factura</x-boton>
-            @if (! $cajaCerrada)
+        @if (! $cajaCerrada)
+            <div class="acciones">
+                <x-boton :href="route('facturas.index')" variante="secundario">Volver</x-boton>
+                <x-boton :href="route('facturas.create')" variante="secundario">Nueva factura</x-boton>
                 <form method="POST" action="{{ route('facturas.destroy', $factura->id) }}"
                       data-confirmar="Eliminar factura"
                       data-confirmar-mensaje="{{ $emitida ? 'Primero se anulará la factura y se devolverá la existencia de los productos. Después pasará a la papelera.' : 'La factura pasará a la papelera.' }}"
@@ -39,8 +39,8 @@
                         <x-boton tipo="submit" variante="peligro" :carga="false">Anular factura</x-boton>
                     </form>
                 @endif
-            @endif
-        </div>
+            </div>
+        @endif
     </div>
 
     @if ($cajaCerrada)

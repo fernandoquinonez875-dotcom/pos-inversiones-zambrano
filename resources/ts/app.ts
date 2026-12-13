@@ -11,6 +11,7 @@ import './lineas';
 import './venta';
 import './borrador';
 import './cierre';
+import './inicio';
 
 // Registra las fuentes en Vite para poder precargarlas desde el layout.
 import.meta.glob('../fonts/**/*.woff2');

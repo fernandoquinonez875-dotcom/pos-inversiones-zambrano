@@ -26,7 +26,7 @@
                 </p>
             </div>
 
-            <div class="lineas-contenedor">
+            <div class="lineas-contenedor lineas-requisicion">
                 <table class="tabla tabla-editable">
                     <thead>
                         <tr>
