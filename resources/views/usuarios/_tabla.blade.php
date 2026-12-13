@@ -65,4 +65,4 @@
                     icono="usuario" data-listado-resumen>
         <x-boton :href="route('usuarios.create')" icono="agregar">Nuevo usuario</x-boton>
     </x-estado-vacio>
-@endsection
+@endif
