@@ -7,6 +7,7 @@
         ['ruta' => 'compras.index', 'activa' => 'compras.*', 'icono' => 'compras', 'texto' => 'Compras', 'contador' => 'compras', 'etiqueta' => 'compras pendientes', 'singular' => 'compra pendiente'],
         ['ruta' => 'requisiciones.index', 'activa' => 'requisiciones.*', 'icono' => 'requisiciones', 'texto' => 'Requisiciones', 'contador' => 'requisiciones', 'etiqueta' => 'requisiciones pendientes', 'singular' => 'requisición pendiente'],
         ['ruta' => 'cierres.index', 'activa' => 'cierres.*', 'icono' => 'caja', 'texto' => 'Cierre de caja'],
+        ['ruta' => 'usuarios.index', 'activa' => 'usuarios.*', 'icono' => 'usuario', 'texto' => 'Usuarios'],
     ];
 @endphp
 

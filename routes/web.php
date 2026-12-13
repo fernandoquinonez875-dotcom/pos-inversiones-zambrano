@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\ProductoController;
 use App\Http\Controllers\Web\RegistroController;
 use App\Http\Controllers\Web\RequisicionController;
+use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -97,4 +98,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/cierres-caja/{id}/cerrar', [CierreCajaController::class, 'formularioCerrar'])->whereNumber('id')->name('cierres.cerrar.form');
     Route::post('/cierres-caja/{id}/cerrar', [CierreCajaController::class, 'cerrar'])->whereNumber('id')->name('cierres.cerrar');
     Route::post('/cierres-caja/{id}/restaurar', [CierreCajaController::class, 'restaurar'])->whereNumber('id')->name('cierres.restaurar');
+
+    // Usuarios
+    Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
+    Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::post('/usuarios/{id}/aprobar', [UsuarioController::class, 'aprobar'])->whereNumber('id')->name('usuarios.aprobar');
+    Route::delete('/usuarios/{id}/rechazar', [UsuarioController::class, 'rechazar'])->whereNumber('id')->name('usuarios.rechazar');
 });
